@@ -61,15 +61,21 @@ export function UniverseShell() {
     <main className="relative h-dvh w-full overflow-hidden bg-[#03050B]">
       {/* Top Floating Bar */}
       <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between px-4 pt-4 sm:px-6">
-        <div className="pointer-events-auto flex flex-col">
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+        <div className="pointer-events-auto flex items-center gap-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/atlas-logo.png"
+            alt="Atlas logo"
+            className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl object-cover ring-1 ring-white/15 shadow-md"
+          />
+          <div className="flex flex-col">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white leading-tight">
               {BRAND_CONFIG.displayName}
             </h1>
+            <span className="text-[11px] font-medium text-zinc-400 leading-tight">
+              {BRAND_CONFIG.subtitle}
+            </span>
           </div>
-          <span className="text-xs font-medium text-zinc-400">
-            {BRAND_CONFIG.subtitle}
-          </span>
         </div>
 
         <div className="pointer-events-auto flex items-center gap-2">
