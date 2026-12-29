@@ -49,7 +49,7 @@ export function ImprintDeckClient({
   const [copiedToast, setCopiedToast] = useState(false);
 
   const hasSlides = mod.slides.length > 0;
-  const totalDeckCards = hasSlides ? mod.slides.length + 1 : 1; // +1 outro card
+  const totalDeckCards = hasSlides ? mod.slides.length + 1 : 1;
   const currentSlide: ImprintSlide | undefined = mod.slides[activeIndex];
   const currentSlideKey = currentSlide ? `${mod.id}:${currentSlide.id}` : "";
   const isBookmarked = Boolean(
@@ -67,21 +67,18 @@ export function ImprintDeckClient({
     }
   }, []);
 
-  // Track active slide progress in localStorage
   useEffect(() => {
     if (hasSlides && activeIndex < mod.slides.length) {
       setBookActiveSlide(book.id, mod.id, activeIndex);
     }
   }, [activeIndex, book.id, mod.id, mod.slides.length, hasSlides, setBookActiveSlide]);
 
-  // Sync draft when opening notes drawer
   useEffect(() => {
     if (notesOpen && currentSlideKey) {
       setNoteDraft(progress.bookProgress?.notes?.[currentSlideKey] ?? "");
     }
   }, [notesOpen, currentSlideKey, progress.bookProgress?.notes]);
 
-  // Track scroll snap position
   const handleScroll = useCallback(() => {
     const el = scrollerRef.current;
     if (!el) return;
@@ -91,7 +88,6 @@ export function ImprintDeckClient({
     }
   }, [activeIndex, totalDeckCards]);
 
-  // Keyboard navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (deepDiveSlide || notesOpen) {
@@ -155,56 +151,55 @@ export function ImprintDeckClient({
   return (
     <div
       className={`relative h-[100dvh] w-full overflow-hidden transition-colors duration-300 ${
-        darkMode ? "bg-[#0F1216] text-zinc-100" : "bg-[#EFF1F5] text-slate-900"
+        darkMode ? "bg-[#0D1015] text-zinc-100" : "bg-[#F4F5F7] text-[#17191C]"
       }`}
     >
-      {/* Floating Top Chrome */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between px-4 pt-3.5 sm:px-6">
+      {/* Minimal Imprint Top Bar: Back Button + Sleek Centered Progress Track + Theme Toggle */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center gap-3 px-4 pt-4 sm:px-6">
         <Link
           href={`/books/${book.id}`}
           aria-label="Back to Book Pathway"
-          className={`pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full border shadow-sm backdrop-blur-md transition active:scale-95 ${
+          className={`pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition active:scale-95 ${
             darkMode
-              ? "border-white/15 bg-[#1B1F26]/90 text-white hover:bg-[#252B35]"
-              : "border-slate-200 bg-white/95 text-slate-800 hover:bg-white"
+              ? "bg-white/10 text-white hover:bg-white/15"
+              : "bg-white/90 text-slate-800 shadow-sm hover:bg-white"
           }`}
         >
           <ChevronLeft className="h-5 w-5" />
         </Link>
 
-        <div
-          className={`pointer-events-auto flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-mono font-semibold backdrop-blur-md ${
-            darkMode
-              ? "border-white/15 bg-[#1B1F26]/85 text-zinc-300"
-              : "border-slate-200 bg-white/90 text-slate-600"
-          }`}
-        >
-          <span>{mod.unitLabel}</span>
-          {hasSlides && (
-            <>
-              <span className="opacity-40">·</span>
-              <span className="tabular-nums">
-                {Math.min(activeIndex + 1, totalDeckCards)} / {totalDeckCards}
-              </span>
-            </>
-          )}
+        {/* Sleek Horizontal Progress Bar (Matches Imprint Screenshot) */}
+        <div className="mx-auto flex-1 max-w-sm">
+          <div
+            className={`h-1.5 w-full overflow-hidden rounded-full ${
+              darkMode ? "bg-white/15" : "bg-black/10"
+            }`}
+          >
+            <motion.div
+              initial={false}
+              animate={{ width: `${progressPercent}%` }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              className="h-full rounded-full"
+              style={{ backgroundColor: book.accentColor }}
+            />
+          </div>
         </div>
 
         <button
           type="button"
           onClick={toggleTheme}
           aria-label="Toggle light or dark mode"
-          className={`pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full border shadow-sm backdrop-blur-md transition active:scale-95 ${
+          className={`pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition active:scale-95 ${
             darkMode
-              ? "border-white/15 bg-[#1B1F26]/90 text-amber-300"
-              : "border-slate-200 bg-white/95 text-slate-700"
+              ? "bg-white/10 text-amber-300 hover:bg-white/15"
+              : "bg-white/90 text-slate-700 shadow-sm hover:bg-white"
           }`}
         >
           {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </button>
       </header>
 
-      {/* Main Vertical Snap-Scroll Deck */}
+      {/* Immersive Box-Free Vertical Snap-Scroll Canvas */}
       <div
         ref={scrollerRef}
         onScroll={handleScroll}
@@ -215,25 +210,41 @@ export function ImprintDeckClient({
             {mod.slides.map((slide, idx) => (
               <section
                 key={slide.id}
-                className="flex h-[100dvh] w-full snap-start snap-always items-center justify-center px-3.5 pt-16 pb-[74px] sm:px-6"
+                className="flex h-[100dvh] w-full snap-start snap-always flex-col justify-between px-5 pt-20 pb-24 sm:px-10 md:px-12"
               >
-                <motion.article
-                  initial={{ opacity: 0.92, scale: 0.985 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
+                <motion.div
+                  initial={{ opacity: 0.9, y: 8 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: "some" }}
                   transition={{ duration: 0.35 }}
-                  className={`flex h-full w-full max-w-[480px] md:max-w-[540px] flex-col overflow-hidden rounded-3xl shadow-[0_18px_45px_-14px_rgba(15,23,42,0.18)] ring-1 ${
-                    darkMode
-                      ? "bg-[#171A1F] ring-white/10"
-                      : "bg-white ring-slate-200/80"
-                  }`}
+                  className="mx-auto flex h-full w-full max-w-[560px] flex-col justify-between"
                 >
-                  {/* Upper 50% Animated Visual Stage */}
-                  <div
-                    className={`relative h-[48%] sm:h-[51%] w-full shrink-0 overflow-hidden ${
-                      darkMode ? "bg-[#111419]" : "bg-[#FAFBFD]"
-                    }`}
-                  >
+                  {/* Top Open Editorial Copy (Zero Box!) */}
+                  <div className="pt-1 sm:pt-3">
+                    {slide.eyebrow && (
+                      <p
+                        className="mb-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] opacity-80"
+                        style={{ color: book.accentColor }}
+                      >
+                        {slide.eyebrow}
+                      </p>
+                    )}
+
+                    <h2 className="font-sans text-[23px] sm:text-[28px] font-semibold leading-[1.2] tracking-tight">
+                      {slide.headline}
+                    </h2>
+
+                    <p
+                      className={`mt-3 text-[15px] sm:text-[16.5px] leading-[1.6] ${
+                        darkMode ? "text-zinc-300" : "text-slate-600"
+                      }`}
+                    >
+                      {slide.body}
+                    </p>
+                  </div>
+
+                  {/* Center Open Floating Visual Stage (Zero Rectangular Card Box!) */}
+                  <div className="my-4 flex min-h-[210px] max-h-[38dvh] flex-1 w-full items-center justify-center">
                     <ImprintVisualStage
                       visual={slide.visual}
                       accentColor={book.accentColor}
@@ -241,83 +252,47 @@ export function ImprintDeckClient({
                     />
                   </div>
 
-                  {/* Lower 50% Deep Non-Diluted Content */}
-                  <div className="flex flex-1 flex-col justify-between px-5 pt-4 pb-4 sm:px-7 sm:pt-5 sm:pb-5 overflow-y-auto">
-                    <div>
-                      {slide.eyebrow && (
-                        <p
-                          className="mb-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.16em]"
-                          style={{ color: book.accentColor }}
-                        >
-                          {slide.eyebrow}
-                        </p>
-                      )}
-
-                      <h2 className="font-serif text-[21px] sm:text-[24px] font-semibold leading-[1.22] tracking-tight text-center">
-                        {slide.headline}
-                      </h2>
-
-                      <p
-                        className={`mt-2.5 text-[13.5px] sm:text-[14.5px] leading-[1.6] text-center ${
-                          darkMode ? "text-zinc-300" : "text-slate-600"
-                        }`}
+                  {/* Quiet Footer Row: Deep Commentary Trigger + Attribution */}
+                  <div className="flex flex-col items-center gap-2.5 text-center pb-1">
+                    {slide.deepDiveExample && (
+                      <button
+                        type="button"
+                        onClick={() => setDeepDiveSlide(slide)}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition active:scale-95"
+                        style={{
+                          backgroundColor: darkMode
+                            ? `${book.accentColor}2A`
+                            : `${book.accentColor}16`,
+                          color: darkMode ? "#E2E8F0" : book.accentColor,
+                        }}
                       >
-                        {slide.body}
-                      </p>
+                        <span>{slide.deepDiveExample.label}</span>
+                        <ArrowUp className="h-3.5 w-3.5 shrink-0" />
+                      </button>
+                    )}
 
-                      {/* Expandable Deep Commentary / Original Example Trigger */}
-                      {slide.deepDiveExample && (
-                        <div className="mt-3.5 flex justify-center">
-                          <button
-                            type="button"
-                            onClick={() => setDeepDiveSlide(slide)}
-                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold shadow-sm transition active:scale-95"
-                            style={{
-                              borderColor: `${book.accentColor}55`,
-                              backgroundColor: `${book.accentColor}14`,
-                              color: darkMode ? "#E2E8F0" : book.accentColor,
-                            }}
-                          >
-                            <span>Read {slide.deepDiveExample.label}</span>
-                            <ArrowUp className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Source Footer */}
-                    <div className="mt-3 pt-2.5 border-t border-current/10 text-center">
-                      <p
-                        className={`font-serif italic text-[11px] leading-snug ${
-                          darkMode ? "text-zinc-400" : "text-slate-500"
-                        }`}
-                      >
-                        {slide.sourceFooter}
-                      </p>
+                    <p
+                      className={`font-serif italic text-[11px] leading-snug ${
+                        darkMode ? "text-zinc-500" : "text-slate-400"
+                      }`}
+                    >
+                      {slide.sourceFooter}
                       {idx === 0 && (
-                        <p
-                          className={`mt-1 font-mono text-[10px] uppercase tracking-widest opacity-55`}
-                        >
-                          Swipe up for next insight ↑
-                        </p>
+                        <span className="ml-2 font-mono not-italic text-[9.5px] uppercase tracking-widest opacity-80">
+                          · Swipe up
+                        </span>
                       )}
-                    </div>
+                    </p>
                   </div>
-                </motion.article>
+                </motion.div>
               </section>
             ))}
 
-            {/* Final Completion Card */}
-            <section className="flex h-[100dvh] w-full snap-start snap-always items-center justify-center px-3.5 pt-16 pb-[74px] sm:px-6">
-              <div
-                className={`flex h-full w-full max-w-[480px] md:max-w-[540px] flex-col items-center justify-center rounded-3xl p-7 text-center shadow-[0_18px_45px_-14px_rgba(15,23,42,0.18)] ring-1 ${
-                  darkMode
-                    ? "bg-[#171A1F] ring-white/10"
-                    : "bg-white ring-slate-200/80"
-                }`}
-              >
+            {/* Final Completion Screen — Clean Open Canvas */}
+            <section className="flex h-[100dvh] w-full snap-start snap-always flex-col items-center justify-center px-6 pt-20 pb-24 text-center">
+              <div className="mx-auto flex w-full max-w-[460px] flex-col items-center">
                 <div
-                  className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl text-white shadow-lg"
+                  className="mb-5 flex h-16 w-16 items-center justify-center rounded-full text-white shadow-lg"
                   style={{ backgroundColor: book.accentColor }}
                 >
                   {isCompleted ? (
@@ -332,22 +307,22 @@ export function ImprintDeckClient({
                 >
                   {mod.unitLabel} Complete
                 </p>
-                <h2 className="mt-2 font-broadsheet text-2xl sm:text-3xl font-bold leading-tight">
+                <h2 className="mt-2 font-broadsheet text-3xl sm:text-4xl font-bold leading-tight">
                   {mod.title}
                 </h2>
                 <p
-                  className={`mt-3 max-w-sm text-sm leading-relaxed ${
+                  className={`mt-3 text-sm sm:text-base leading-relaxed ${
                     darkMode ? "text-zinc-400" : "text-slate-500"
                   }`}
                 >
-                  Mark this unit complete to save your progress and unlock the next step in{" "}
+                  Mark this unit complete to save your progress in{" "}
                   <span className="font-semibold">{book.title}</span>.
                 </p>
 
                 <button
                   type="button"
                   onClick={() => completeBookModule(book.id, mod.id, true)}
-                  className="mt-6 flex min-h-[48px] w-full max-w-xs items-center justify-center gap-2 rounded-full px-6 text-sm font-bold text-white shadow-md transition active:scale-95"
+                  className="mt-7 flex min-h-[48px] w-full max-w-xs items-center justify-center gap-2 rounded-full px-6 text-sm font-bold text-white shadow-md transition active:scale-95"
                   style={{
                     backgroundColor: isCompleted ? "#10B981" : book.accentColor,
                   }}
@@ -356,14 +331,14 @@ export function ImprintDeckClient({
                   {isCompleted ? "Completed!" : "Mark Unit Complete"}
                 </button>
 
-                <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                   {nextModule && (
                     <Link
                       href={`/books/${book.id}/module/${nextModule.id}`}
-                      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition ${
+                      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition ${
                         darkMode
-                          ? "border-white/15 bg-white/5 hover:bg-white/10"
-                          : "border-slate-300 bg-slate-50 hover:bg-slate-100"
+                          ? "bg-white/10 hover:bg-white/15"
+                          : "bg-black/5 hover:bg-black/10"
                       }`}
                     >
                       <span>Next: {nextModule.unitLabel}</span>
@@ -383,100 +358,62 @@ export function ImprintDeckClient({
             </section>
           </>
         ) : (
-          /* Clean Module Preview State (for Units 2+ awaiting full slide content) */
-          <section className="flex h-[100dvh] w-full snap-start items-center justify-center px-4 pt-16 pb-20">
-            <div
-              className={`w-full max-w-[480px] overflow-hidden rounded-3xl shadow-[0_18px_45px_-14px_rgba(15,23,42,0.18)] ring-1 ${
-                darkMode
-                  ? "bg-[#171A1F] ring-white/10"
-                  : "bg-white ring-slate-200/80"
-              }`}
-            >
-              <div className="relative h-56 w-full overflow-hidden">
-                <img
-                  src={mod.thumbnailImage ?? book.coverImage}
-                  alt={mod.title}
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
-                <div className="absolute inset-x-5 bottom-4 text-white">
-                  <span className="inline-block rounded-full bg-white/20 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
-                    {mod.unitLabel} · Module Preview
-                  </span>
-                  <h2 className="mt-1.5 font-broadsheet text-2xl font-bold leading-tight">
-                    {mod.title}
-                  </h2>
-                </div>
-              </div>
-              <div className="p-6 text-center">
-                <p
-                  className={`text-sm leading-relaxed ${
-                    darkMode ? "text-zinc-300" : "text-slate-600"
-                  }`}
+          /* Clean Open Module Preview (for Units 2+ awaiting slide content) */
+          <section className="flex h-[100dvh] w-full snap-start flex-col items-center justify-center px-6 pt-20 pb-24 text-center">
+            <div className="mx-auto w-full max-w-[440px]">
+              <img
+                src={mod.thumbnailImage ?? book.coverImage}
+                alt={mod.title}
+                className="mx-auto mb-6 h-52 w-full max-w-[320px] rounded-2xl object-cover shadow-md"
+              />
+              <p
+                className="font-mono text-[11px] font-bold uppercase tracking-[0.18em]"
+                style={{ color: book.accentColor }}
+              >
+                {mod.unitLabel} · Module Preview
+              </p>
+              <h2 className="mt-2 font-broadsheet text-2xl sm:text-3xl font-bold leading-tight">
+                {mod.title}
+              </h2>
+              <p
+                className={`mt-3 text-sm leading-relaxed ${
+                  darkMode ? "text-zinc-300" : "text-slate-600"
+                }`}
+              >
+                {mod.subtitle}
+              </p>
+              <div className="mt-7 flex flex-col gap-2.5">
+                <Link
+                  href={`/books/${book.id}`}
+                  className="mx-auto flex min-h-[46px] w-full max-w-xs items-center justify-center rounded-full text-sm font-bold text-white transition active:scale-95"
+                  style={{ backgroundColor: book.accentColor }}
                 >
-                  {mod.subtitle}
-                </p>
-                <p
-                  className={`mt-3 text-xs leading-relaxed ${
-                    darkMode ? "text-zinc-400" : "text-slate-500"
-                  }`}
-                >
-                  The full animated Imprint slide deck and deep commentary for this unit are ready to be authored next.
-                </p>
-                <div className="mt-6 flex flex-col gap-2.5">
-                  <Link
-                    href={`/books/${book.id}`}
-                    className="flex min-h-[46px] w-full items-center justify-center rounded-full text-sm font-bold text-white transition active:scale-95"
-                    style={{ backgroundColor: book.accentColor }}
-                  >
-                    Return to Book Pathway
-                  </Link>
-                  {book.id === "ashtavakra-gita" && (
-                    <Link
-                      href="/books/ashtavakra-gita/module/ag-unit-1"
-                      className="text-xs font-semibold hover:underline"
-                      style={{ color: book.accentColor }}
-                    >
-                      Open Unit 1 Interactive Deck →
-                    </Link>
-                  )}
-                </div>
+                  Return to Book Pathway
+                </Link>
               </div>
             </div>
           </section>
         )}
       </div>
 
-      {/* Bottom Bar (Matches Reference: Progress bar left + 3 icons right) */}
-      <footer
-        className={`fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 px-5 pb-5 pt-3 backdrop-blur-md ${
-          darkMode ? "bg-[#0F1216]/85" : "bg-[#EFF1F5]/85"
-        }`}
-      >
+      {/* Imprint-Style Centered Floating Frosted Bottom Action Pill */}
+      <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-center justify-center gap-3 px-4 pb-6 pt-2">
         <div
-          className={`h-2 flex-1 overflow-hidden rounded-full ${
-            darkMode ? "bg-white/12" : "bg-slate-300/80"
+          className={`pointer-events-auto flex items-center gap-2 rounded-full px-2.5 py-2 backdrop-blur-xl shadow-lg ${
+            darkMode
+              ? "bg-white/10 border border-white/10"
+              : "bg-black/[0.06] border border-black/[0.05]"
           }`}
         >
-          <motion.div
-            initial={false}
-            animate={{ width: `${progressPercent}%` }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
-            className="h-full rounded-full"
-            style={{ backgroundColor: book.accentColor }}
-          />
-        </div>
-
-        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             disabled={!currentSlide}
             onClick={() => setNotesOpen(true)}
             aria-label="Open reflection notes"
-            className={`flex h-10 w-10 items-center justify-center rounded-full border transition active:scale-90 disabled:opacity-40 ${
+            className={`flex h-10 w-10 items-center justify-center rounded-full transition active:scale-90 disabled:opacity-35 ${
               darkMode
-                ? "border-white/15 bg-white/5 text-zinc-200 hover:bg-white/15"
-                : "border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
+                ? "bg-white/12 text-zinc-100 hover:bg-white/20"
+                : "bg-[#6E737B] text-white hover:bg-[#575C63]"
             }`}
           >
             <MessageSquare className="h-4 w-4" />
@@ -486,14 +423,14 @@ export function ImprintDeckClient({
             type="button"
             onClick={handleShare}
             aria-label="Copy insight quote"
-            className={`flex h-10 w-10 items-center justify-center rounded-full border transition active:scale-90 ${
+            className={`flex h-10 w-10 items-center justify-center rounded-full transition active:scale-90 ${
               darkMode
-                ? "border-white/15 bg-white/5 text-zinc-200 hover:bg-white/15"
-                : "border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
+                ? "bg-white/12 text-zinc-100 hover:bg-white/20"
+                : "bg-[#6E737B] text-white hover:bg-[#575C63]"
             }`}
           >
             {copiedToast ? (
-              <Check className="h-4 w-4 text-emerald-500" />
+              <Check className="h-4 w-4 text-emerald-300" />
             ) : (
               <Share2 className="h-4 w-4" />
             )}
@@ -507,17 +444,15 @@ export function ImprintDeckClient({
               if (currentSlideKey) toggleBookSlideBookmark(currentSlideKey);
             }}
             aria-label="Bookmark insight"
-            className={`flex h-10 w-10 items-center justify-center rounded-full border transition disabled:opacity-40 ${
+            className={`flex h-10 w-10 items-center justify-center rounded-full transition disabled:opacity-35 ${
               isBookmarked
-                ? "border-rose-500/40 bg-rose-500/15 text-rose-500"
+                ? "bg-rose-500 text-white"
                 : darkMode
-                  ? "border-white/15 bg-white/5 text-zinc-200 hover:bg-white/15"
-                  : "border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50"
+                  ? "bg-white/12 text-zinc-100 hover:bg-white/20"
+                  : "bg-[#6E737B] text-white hover:bg-[#575C63]"
             }`}
           >
-            <Heart
-              className={`h-4 w-4 ${isBookmarked ? "fill-current" : ""}`}
-            />
+            <Heart className={`h-4 w-4 ${isBookmarked ? "fill-current" : ""}`} />
           </motion.button>
         </div>
       </footer>
@@ -529,14 +464,14 @@ export function ImprintDeckClient({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
-            className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-stone-900 px-4 py-2 text-xs font-semibold text-white shadow-lg"
+            className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-stone-900 px-4 py-2 text-xs font-semibold text-white shadow-lg"
           >
             Insight copied to clipboard
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Slide-Up Deep Dive / Original Example Sheet */}
+      {/* Slide-Up Deep Dive Commentary Sheet */}
       <AnimatePresence>
         {deepDiveSlide?.deepDiveExample && (
           <>
@@ -552,12 +487,13 @@ export function ImprintDeckClient({
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[80dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl p-6 pb-8 shadow-2xl ${
+              className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[80dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl p-6 pb-9 shadow-2xl ${
                 darkMode
-                  ? "bg-[#1B1F27] text-zinc-100"
+                  ? "bg-[#1A1E26] text-zinc-100"
                   : "bg-white text-slate-900"
               }`}
             >
+              <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-current opacity-20" />
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div>
                   <p
@@ -585,7 +521,7 @@ export function ImprintDeckClient({
               </div>
 
               <p
-                className={`font-serif text-[16.5px] leading-[1.75] ${
+                className={`whitespace-pre-line font-serif text-[16.5px] leading-[1.78] ${
                   darkMode ? "text-zinc-200" : "text-slate-700"
                 }`}
               >
@@ -620,12 +556,13 @@ export function ImprintDeckClient({
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className={`fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-xl rounded-t-3xl p-6 pb-8 shadow-2xl ${
+              className={`fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-xl rounded-t-3xl p-6 pb-9 shadow-2xl ${
                 darkMode
-                  ? "bg-[#1B1F27] text-zinc-100"
+                  ? "bg-[#1A1E26] text-zinc-100"
                   : "bg-white text-slate-900"
               }`}
             >
+              <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-current opacity-20" />
               <div className="mb-3 flex items-center justify-between">
                 <div>
                   <p

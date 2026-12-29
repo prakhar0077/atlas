@@ -12,7 +12,7 @@ import {
   resolveContinueTarget,
 } from "@/lib/curriculum";
 import { Course, Module } from "@/types/curriculum";
-import { HexUniverseCanvas } from "@/components/universe/HexUniverseCanvas";
+import { ConstellationCanvas } from "@/components/universe/ConstellationCanvas";
 import { ModulePreviewDrawer } from "@/components/universe/ModulePreviewDrawer";
 import { BottomDock } from "@/components/universe/BottomDock";
 import { SearchModal } from "@/components/modals/SearchModal";
@@ -58,7 +58,7 @@ export function UniverseShell() {
     : "/course/indian-politics";
 
   return (
-    <main className="relative h-dvh w-full overflow-hidden bg-obsidian-bg">
+    <main className="relative h-dvh w-full overflow-hidden bg-[#03050B]">
       {/* Top Floating Bar */}
       <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex items-center justify-between px-4 pt-4 sm:px-6">
         <div className="pointer-events-auto flex flex-col">
@@ -113,8 +113,8 @@ export function UniverseShell() {
         </div>
       </header>
 
-      {/* Zoomable Hex Map Canvas */}
-      <HexUniverseCanvas
+      {/* Deep Space 60fps Constellation Canvas */}
+      <ConstellationCanvas
         courses={courses}
         progress={progress}
         onSelectModule={(course, mod) => setPreviewTarget({ course, mod })}

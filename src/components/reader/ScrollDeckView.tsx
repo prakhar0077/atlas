@@ -432,43 +432,24 @@ export function ScrollDeckView({
         className="h-[100dvh] w-full overflow-y-auto snap-y snap-mandatory overscroll-y-contain no-scrollbar"
       >
         {slides.map((slide, idx) => {
-          /* Slide 1: Cover Card (Art-Direction Full-Bleed Color Worlds) */
+          /* Slide 1: Cover — Box-Free Immersive Open Canvas */
           if (slide.kind === "cover") {
-            const coverShellClass =
+            const coverBgClass =
               artDirection === "datalab"
-                ? "rounded-2xl bg-[#09090B] text-[#FAFAFA] border-2 border-[#E11D48] shadow-2xl"
+                ? "bg-[#09090B] text-[#FAFAFA]"
                 : artDirection === "zine"
-                ? "rounded-2xl bg-[#14532D] text-[#FFFBEB] border-b-8 border-[#EA580C] shadow-2xl"
-                : darkInk
-                ? artTheme.cardDarkClass
-                : artTheme.cardLightClass;
+                ? "bg-[#14532D] text-[#FFFBEB]"
+                : "";
 
             return (
               <section
                 key={slide.id}
                 data-slide-idx={idx}
-                className="relative h-[100dvh] w-full snap-start snap-always flex flex-col items-center justify-center px-5 sm:px-10 py-20"
+                className={`relative h-[100dvh] w-full snap-start snap-always flex flex-col items-center justify-center px-6 sm:px-12 py-20 ${coverBgClass}`}
               >
-                <div
-                  className={`relative w-full max-w-[720px] p-6 sm:p-10 ${coverShellClass}`}
-                >
-                  {artDirection === "dossier" && (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className="absolute -top-1 -left-1 h-4 w-4 border-t-4 border-l-4"
-                        style={{ borderColor: accentPrimary }}
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="absolute -bottom-1 -right-1 h-4 w-4 border-b-4 border-r-4"
-                        style={{ borderColor: accentPrimary }}
-                      />
-                    </>
-                  )}
-
+                <div className="relative w-full max-w-[680px]">
                   {artDirection === "broadsheet" && (
-                    <div className="border-t-4 border-b border-current py-2 mb-5 grid grid-cols-3 items-center font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest">
+                    <div className="border-t-4 border-b border-current py-2 mb-6 grid grid-cols-3 items-center font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest">
                       <span className="text-left">ATLAS CHRONICLE</span>
                       <span className="text-center">{slide.era}</span>
                       <span className="text-right">
@@ -569,19 +550,15 @@ export function ScrollDeckView({
                 className="relative h-[100dvh] w-full snap-start snap-always flex flex-col items-center justify-center px-4 sm:px-10 py-20"
               >
                 <div className="w-full max-w-[740px] max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain pr-1 space-y-5">
-                  <div
-                    className={`p-6 sm:p-8 text-center ${
-                      darkInk ? artTheme.cardDarkClass : artTheme.cardLightClass
-                    }`}
-                  >
+                  <div className="text-center">
                     <div
-                      className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl"
+                      className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full"
                       style={{
                         backgroundColor: accentPrimary,
                         color: textOnAccent,
                       }}
                     >
-                      <Award className="h-6 w-6" />
+                      <Award className="h-7 w-7" />
                     </div>
                     <div className="font-mono text-xs font-bold uppercase tracking-widest opacity-65">
                       Story Deck Complete
@@ -640,13 +617,7 @@ export function ScrollDeckView({
                   </div>
 
                   {slide.furtherReading && (
-                    <div
-                      className={`p-5 sm:p-6 ${
-                        darkInk
-                          ? artTheme.cardDarkClass
-                          : artTheme.cardLightClass
-                      }`}
-                    >
+                    <div className="pt-6 border-t border-current/15">
                       <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider mb-3">
                         <BookOpen
                           className="h-4 w-4"
@@ -766,18 +737,10 @@ export function ScrollDeckView({
             >
               <div className="w-full max-w-[900px] max-h-[calc(100dvh-9.5rem)] overflow-y-auto overscroll-contain pr-1 sm:pr-12">
                 {isNarrative ? (
-                  <div
-                    className={`mx-auto max-w-[680px] p-6 sm:p-8 ${
-                      darkInk ? artTheme.cardDarkClass : artTheme.cardLightClass
-                    }`}
-                  >
+                  <div className="mx-auto max-w-[600px] px-2 sm:px-4">
                     {slide.totalChunks && (
-                      <div className="mb-3 flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-widest opacity-55">
-                        <span>Story Beat</span>
-                        <span>
-                          Part {(slide.chunkIndex ?? 0) + 1} /{" "}
-                          {slide.totalChunks}
-                        </span>
+                      <div className="mb-4 font-mono text-[10px] font-bold uppercase tracking-widest opacity-50">
+                        {(slide.chunkIndex ?? 0) + 1} / {slide.totalChunks}
                       </div>
                     )}
                     <SingleStoryBlock block={slide.block} />

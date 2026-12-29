@@ -549,24 +549,28 @@ export function ImprintVisualStage({
     );
   }
 
-  // 4. Generated Art with subtle Ken-Burns motion
+  // 4. Generated Art floating cleanly on the open canvas (zero boxy cutout!)
   return (
-    <div className="relative h-full w-full overflow-hidden">
+    <div className="relative flex h-full w-full items-center justify-center">
       {visual.imageUrl && (
         <motion.img
           src={visual.imageUrl}
           alt=""
-          initial={reduceMotion ? false : { scale: 1.02 }}
-          animate={reduceMotion ? { scale: 1 } : { scale: [1.02, 1.09, 1.02] }}
-          transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
-          className="h-full w-full object-cover"
+          initial={reduceMotion ? false : { opacity: 0.9, scale: 0.98 }}
+          animate={reduceMotion ? { scale: 1 } : { opacity: 1, scale: [1, 1.03, 1] }}
+          transition={{
+            opacity: { duration: 0.45 },
+            scale: { duration: 14, repeat: Infinity, ease: "easeInOut" },
+          }}
+          className="h-full max-h-[36dvh] w-auto max-w-full rounded-2xl object-contain"
+          style={{
+            WebkitMaskImage:
+              "radial-gradient(ellipse 96% 96% at 50% 50%, black 72%, transparent 100%)",
+            maskImage:
+              "radial-gradient(ellipse 96% 96% at 50% 50%, black 72%, transparent 100%)",
+          }}
         />
       )}
-      <div
-        className={`pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t ${
-          darkMode ? "from-[#171A1F] to-transparent" : "from-white to-transparent"
-        }`}
-      />
     </div>
   );
 }
