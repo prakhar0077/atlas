@@ -1,0 +1,572 @@
+"use client";
+
+import { motion } from "framer-motion";
+import { ImprintSlide } from "@/types/books";
+
+interface ImprintVisualStageProps {
+  visual?: ImprintSlide["visual"];
+  accentColor: string;
+  reduceMotion?: boolean;
+  darkMode?: boolean;
+}
+
+export function ImprintVisualStage({
+  visual,
+  accentColor,
+  reduceMotion = false,
+  darkMode = false,
+}: ImprintVisualStageProps) {
+  if (!visual) {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center">
+        <motion.div
+          animate={reduceMotion ? undefined : { scale: [1, 1.06, 1] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          className="h-32 w-32 rounded-full opacity-25 blur-2xl"
+          style={{ backgroundColor: accentColor }}
+        />
+      </div>
+    );
+  }
+
+  // 1. Split Metaphor (Charma-Drishti vs Atma-Drishti)
+  if (visual.kind === "split-metaphor") {
+    const leftLabel = visual.labels?.find((l) => l.side === "left");
+    const rightLabel = visual.labels?.find((l) => l.side === "right");
+
+    return (
+      <div className="relative flex h-full w-full items-center justify-center px-4 py-4">
+        <svg
+          viewBox="0 0 360 220"
+          className="h-full w-full max-w-[380px] overflow-visible"
+          role="img"
+          aria-label="Split metaphor diagram"
+        >
+          {/* Left chamber: Surface / Skin vision */}
+          <motion.rect
+            x="18"
+            y="28"
+            width="138"
+            height="148"
+            rx="16"
+            fill={darkMode ? "rgba(180,83,9,0.18)" : "rgba(254,243,199,0.85)"}
+            stroke="#D97706"
+            strokeWidth="2"
+            strokeDasharray="6 4"
+            initial={reduceMotion ? false : { opacity: 0, x: -12 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6 }}
+          />
+          {/* Jagged / crooked shell icon on left */}
+          <motion.path
+            d="M52 108 L70 72 L92 100 L114 66 L128 118 L86 138 Z"
+            fill="none"
+            stroke="#B45309"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+            initial={reduceMotion ? false : { pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 1.1, ease: "easeOut" }}
+          />
+          <circle cx="88" cy="100" r="8" fill="#D97706" opacity="0.28" />
+
+          {/* Connecting dividing line */}
+          <motion.line
+            x1="180"
+            y1="20"
+            x2="180"
+            y2="184"
+            stroke={darkMode ? "rgba(255,255,255,0.2)" : "rgba(15,23,42,0.18)"}
+            strokeWidth="1.5"
+            strokeDasharray="3 5"
+            initial={reduceMotion ? false : { pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+          />
+          <motion.circle
+            cx="180"
+            cy="102"
+            r="14"
+            fill={darkMode ? "#1E293B" : "#FFFFFF"}
+            stroke={accentColor}
+            strokeWidth="2"
+            initial={reduceMotion ? false : { scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.35, type: "spring", stiffness: 260 }}
+          />
+          <text
+            x="180"
+            y="106"
+            textAnchor="middle"
+            fontSize="10"
+            fontFamily="monospace"
+            fontWeight="700"
+            fill={accentColor}
+          >
+            VS
+          </text>
+
+          {/* Right chamber: Luminous Witness */}
+          <motion.rect
+            x="204"
+            y="28"
+            width="138"
+            height="148"
+            rx="16"
+            fill={darkMode ? "rgba(15,118,110,0.22)" : "rgba(204,251,241,0.7)"}
+            stroke="#0F766E"
+            strokeWidth="2"
+            initial={reduceMotion ? false : { opacity: 0, x: 12 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6 }}
+          />
+          {/* Concentric serene circles */}
+          {[42, 28, 14].map((r, i) => (
+            <motion.circle
+              key={r}
+              cx="273"
+              cy="102"
+              r={r}
+              fill="none"
+              stroke="#0F766E"
+              strokeWidth={i === 2 ? "2.5" : "1.5"}
+              opacity={i === 2 ? 1 : 0.45 + i * 0.15}
+              initial={reduceMotion ? false : { scale: 0.4, opacity: 0 }}
+              animate={
+                reduceMotion
+                  ? { scale: 1, opacity: i === 2 ? 1 : 0.55 }
+                  : { scale: [1, 1.07, 1], opacity: i === 2 ? 1 : 0.55 }
+              }
+              transition={{
+                scale: { duration: 4 + i, repeat: Infinity, ease: "easeInOut" },
+                opacity: { duration: 0.7, delay: 0.25 + i * 0.15 },
+              }}
+            />
+          ))}
+          <circle cx="273" cy="102" r="5" fill="#F59E0B" />
+
+          {/* Floating crisp bottom labels */}
+          {leftLabel && (
+            <foreignObject x="8" y="182" width="160" height="34">
+              <div className="flex justify-center">
+                <span
+                  className="inline-block rounded-md border px-2 py-0.5 text-[10px] font-semibold leading-tight text-center shadow-sm"
+                  style={{
+                    backgroundColor: darkMode ? "#1E1B18" : "#FFFBEB",
+                    borderColor: "#D97706",
+                    color: darkMode ? "#FCD34D" : "#92400E",
+                  }}
+                >
+                  {leftLabel.text}
+                </span>
+              </div>
+            </foreignObject>
+          )}
+          {rightLabel && (
+            <foreignObject x="192" y="182" width="160" height="34">
+              <div className="flex justify-center">
+                <span
+                  className="inline-block rounded-md border px-2 py-0.5 text-[10px] font-semibold leading-tight text-center shadow-sm"
+                  style={{
+                    backgroundColor: darkMode ? "#0B2421" : "#F0FDFA",
+                    borderColor: "#0F766E",
+                    color: darkMode ? "#5EEAD4" : "#115E59",
+                  }}
+                >
+                  {rightLabel.text}
+                </span>
+              </div>
+            </foreignObject>
+          )}
+        </svg>
+      </div>
+    );
+  }
+
+  // 2. Animated SVG Diagram (Witness vs Mind OR Rope and Snake)
+  if (visual.kind === "animated-svg-diagram") {
+    if (visual.diagramVariant === "rope-and-snake") {
+      return (
+        <div className="relative flex h-full w-full items-center justify-center px-3 py-3">
+          <svg
+            viewBox="0 0 380 230"
+            className="h-full w-full max-w-[390px] overflow-visible"
+            role="img"
+            aria-label="Rope and Snake flashlight metaphor diagram"
+          >
+            {/* Dark Shadow Half (Ignorance / Overthinking) */}
+            <rect
+              x="16"
+              y="22"
+              width="174"
+              height="172"
+              rx="14"
+              fill={darkMode ? "rgba(15,23,42,0.85)" : "rgba(30,41,59,0.92)"}
+            />
+            {/* Coiled Snake Shadow Silhouette */}
+            <motion.path
+              d="M72 152 C52 146, 56 118, 86 114 C112 110, 122 92, 110 74 C102 62, 122 54, 134 66 C140 72, 130 82, 122 76"
+              fill="none"
+              stroke="#EF4444"
+              strokeWidth="6"
+              strokeLinecap="round"
+              strokeDasharray="6 4"
+              initial={reduceMotion ? false : { pathLength: 0, opacity: 0.4 }}
+              animate={{ pathLength: 1, opacity: 0.9 }}
+              transition={{ duration: 1.2, ease: "easeOut" }}
+            />
+            <motion.circle
+              cx="126"
+              cy="65"
+              r="3"
+              fill="#FCA5A5"
+              animate={reduceMotion ? undefined : { opacity: [0.3, 1, 0.3] }}
+              transition={{ duration: 1.8, repeat: Infinity }}
+            />
+            <text
+              x="103"
+              y="174"
+              textAnchor="middle"
+              fontSize="10"
+              fontFamily="monospace"
+              fontWeight="700"
+              fill="#FCA5A5"
+            >
+              DARKNESS · &ldquo;SNAKE&rdquo;
+            </text>
+
+            {/* Warm Lantern Light Half (Clarity / Sakshi) */}
+            <rect
+              x="190"
+              y="22"
+              width="174"
+              height="172"
+              rx="14"
+              fill={darkMode ? "rgba(15,118,110,0.22)" : "rgba(254,249,195,0.9)"}
+              stroke="#0F766E"
+              strokeWidth="1.5"
+            />
+            {/* Flashlight Cone */}
+            <motion.polygon
+              points="280,44 212,158 348,158"
+              fill={darkMode ? "rgba(251,191,36,0.16)" : "rgba(251,191,36,0.3)"}
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.3, duration: 0.8 }}
+            />
+            <circle cx="280" cy="44" r="6" fill="#F59E0B" />
+            <motion.circle
+              cx="280"
+              cy="44"
+              r="11"
+              fill="none"
+              stroke="#F59E0B"
+              strokeWidth="1.5"
+              animate={reduceMotion ? undefined : { scale: [1, 1.5, 1], opacity: [0.8, 0, 0.8] }}
+              transition={{ duration: 2.5, repeat: Infinity }}
+            />
+            {/* Simple Harmless Rope Coil */}
+            <motion.path
+              d="M236 144 C252 126, 294 128, 306 142 C314 152, 266 160, 250 148 C242 142, 262 132, 292 138"
+              fill="none"
+              stroke="#0F766E"
+              strokeWidth="5.5"
+              strokeLinecap="round"
+              initial={reduceMotion ? false : { pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ delay: 0.5, duration: 1.1, ease: "easeInOut" }}
+            />
+            <text
+              x="277"
+              y="174"
+              textAnchor="middle"
+              fontSize="10"
+              fontFamily="monospace"
+              fontWeight="700"
+              fill={darkMode ? "#5EEAD4" : "#0F766E"}
+            >
+              LIGHT · JUST ROPE
+            </text>
+
+            {/* Center Divider Badge */}
+            <motion.circle
+              cx="190"
+              cy="108"
+              r="17"
+              fill={darkMode ? "#171A1F" : "#FFFFFF"}
+              stroke={accentColor}
+              strokeWidth="2"
+              initial={reduceMotion ? false : { scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.4, type: "spring", stiffness: 250 }}
+            />
+            <text
+              x="190"
+              y="112"
+              textAnchor="middle"
+              fontSize="11"
+              fontWeight="700"
+              fill={accentColor}
+            >
+              →
+            </text>
+
+            {/* Bottom Takeaway Pill */}
+            <rect
+              x="76"
+              y="202"
+              width="228"
+              height="22"
+              rx="11"
+              fill={darkMode ? "#1E293B" : "#F0FDFA"}
+              stroke="#0F766E"
+              strokeWidth="1.2"
+            />
+            <text
+              x="190"
+              y="216"
+              textAnchor="middle"
+              fontSize="9.5"
+              fontFamily="serif"
+              fontWeight="700"
+              fill={darkMode ? "#5EEAD4" : "#115E59"}
+            >
+              Don&apos;t fight the snake — switch on the Witness
+            </text>
+          </svg>
+        </div>
+      );
+    }
+
+    const leftLabel = visual.labels?.find((l) => l.side === "left");
+    const rightLabel = visual.labels?.find((l) => l.side === "right");
+
+    return (
+      <div className="relative flex h-full w-full items-center justify-center px-3 py-3">
+        <svg
+          viewBox="0 0 380 230"
+          className="h-full w-full max-w-[390px] overflow-visible"
+          role="img"
+          aria-label="Witness vs Passing Thoughts diagram"
+        >
+          {/* Outer Luminous Screen / Field (Sakshi) */}
+          <motion.ellipse
+            cx="190"
+            cy="115"
+            rx="108"
+            ry="88"
+            fill={darkMode ? "rgba(20,184,166,0.12)" : "rgba(204,251,241,0.55)"}
+            stroke="#0F766E"
+            strokeWidth="2"
+            initial={reduceMotion ? false : { scale: 0.85, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.7 }}
+          />
+
+          {/* Orbiting inner wave paths representing thoughts */}
+          <motion.path
+            d="M115 110 C135 60, 215 62, 248 110 C272 145, 195 178, 150 155 C120 140, 108 125, 115 110 Z"
+            fill="none"
+            stroke="#D97706"
+            strokeWidth="2"
+            strokeDasharray="5 4"
+            initial={reduceMotion ? false : { pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 1.5, ease: "easeInOut" }}
+          />
+
+          {/* Thought spark bursts */}
+          {[
+            { cx: 145, cy: 86, label: "joy" },
+            { cx: 222, cy: 96, label: "fear" },
+            { cx: 170, cy: 148, label: "doubt" },
+          ].map((node, idx) => (
+            <motion.g
+              key={node.label}
+              animate={
+                reduceMotion
+                  ? undefined
+                  : { y: [0, idx % 2 === 0 ? -5 : 5, 0] }
+              }
+              transition={{ duration: 3.5 + idx * 0.6, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <circle cx={node.cx} cy={node.cy} r="16" fill="#F59E0B" opacity="0.22" />
+              <circle cx={node.cx} cy={node.cy} r="5.5" fill="#D97706" />
+              <text
+                x={node.cx}
+                y={node.cy - 10}
+                textAnchor="middle"
+                fontSize="9"
+                fontFamily="monospace"
+                fontWeight="700"
+                fill={darkMode ? "#FDE68A" : "#92400E"}
+              >
+                {node.label}
+              </text>
+            </motion.g>
+          ))}
+
+          {/* Still Center Point: Sakshi */}
+          <motion.circle
+            cx="190"
+            cy="115"
+            r="14"
+            fill="#0F766E"
+            initial={reduceMotion ? false : { scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ delay: 0.4, type: "spring", stiffness: 220 }}
+          />
+          <motion.circle
+            cx="190"
+            cy="115"
+            r="22"
+            fill="none"
+            stroke="#0F766E"
+            strokeWidth="1.5"
+            animate={
+              reduceMotion ? undefined : { scale: [1, 1.35, 1], opacity: [0.65, 0, 0.65] }
+            }
+            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <circle cx="190" cy="115" r="4" fill="#FEF3C7" />
+
+          {/* Callout Pointer Lines (Imprint Style!) */}
+          <motion.line
+            x1="145"
+            y1="86"
+            x2="66"
+            y2="52"
+            stroke="#D97706"
+            strokeWidth="1.5"
+            initial={reduceMotion ? false : { pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ delay: 0.5, duration: 0.5 }}
+          />
+          <circle cx="66" cy="52" r="3" fill="#D97706" />
+          <motion.text
+            x="64"
+            y="42"
+            textAnchor="middle"
+            fontSize="11"
+            fontFamily="serif"
+            fontWeight="700"
+            fill={darkMode ? "#FCD34D" : "#92400E"}
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.7 }}
+          >
+            {leftLabel?.text ?? "Passing Thoughts"}
+          </motion.text>
+
+          <motion.line
+            x1="204"
+            y1="115"
+            x2="314"
+            y2="162"
+            stroke="#0F766E"
+            strokeWidth="1.5"
+            initial={reduceMotion ? false : { pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ delay: 0.65, duration: 0.5 }}
+          />
+          <circle cx="314" cy="162" r="3" fill="#0F766E" />
+          <motion.text
+            x="312"
+            y="180"
+            textAnchor="middle"
+            fontSize="11"
+            fontFamily="serif"
+            fontWeight="700"
+            fill={darkMode ? "#5EEAD4" : "#0F766E"}
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.85 }}
+          >
+            {rightLabel?.text ?? "Witness (Sakshi)"}
+          </motion.text>
+
+          {/* Base Pill */}
+          <rect
+            x="130"
+            y="196"
+            width="120"
+            height="24"
+            rx="6"
+            fill={darkMode ? "#1E293B" : "#FEF3C7"}
+            stroke="#D97706"
+            strokeWidth="1.2"
+          />
+          <text
+            x="190"
+            y="212"
+            textAnchor="middle"
+            fontSize="10"
+            fontFamily="serif"
+            fontWeight="700"
+            fill={darkMode ? "#FDE68A" : "#78350F"}
+          >
+            Untouched Awareness
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
+  // 3. Sanskrit Verse Poster Card
+  if (visual.kind === "sanskrit-verse") {
+    return (
+      <div className="relative flex h-full w-full flex-col items-center justify-center px-6 text-center">
+        <motion.div
+          animate={reduceMotion ? undefined : { scale: [1, 1.1, 1], opacity: [0.18, 0.28, 0.18] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute h-44 w-44 rounded-full blur-2xl"
+          style={{ backgroundColor: accentColor }}
+        />
+        <motion.p
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="relative font-serif text-2xl sm:text-3xl font-semibold leading-relaxed tracking-wide"
+          style={{ color: darkMode ? "#99F6E4" : "#0F766E" }}
+        >
+          {visual.sanskritText}
+        </motion.p>
+        <div
+          className="relative my-4 h-px w-16"
+          style={{ backgroundColor: accentColor, opacity: 0.45 }}
+        />
+        <motion.p
+          initial={reduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.25, duration: 0.6 }}
+          className={`relative font-serif italic text-sm sm:text-base max-w-xs ${
+            darkMode ? "text-zinc-300" : "text-slate-600"
+          }`}
+        >
+          “{visual.transliteration}”
+        </motion.p>
+      </div>
+    );
+  }
+
+  // 4. Generated Art with subtle Ken-Burns motion
+  return (
+    <div className="relative h-full w-full overflow-hidden">
+      {visual.imageUrl && (
+        <motion.img
+          src={visual.imageUrl}
+          alt=""
+          initial={reduceMotion ? false : { scale: 1.02 }}
+          animate={reduceMotion ? { scale: 1 } : { scale: [1.02, 1.09, 1.02] }}
+          transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+          className="h-full w-full object-cover"
+        />
+      )}
+      <div
+        className={`pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t ${
+          darkMode ? "from-[#171A1F] to-transparent" : "from-white to-transparent"
+        }`}
+      />
+    </div>
+  );
+}

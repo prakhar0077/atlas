@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="sky6" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF7ED"/>
+      <stop offset="100%" stop-color="#FED7AA"/>
+    </linearGradient>
+    <radialGradient id="halo6" cx="50%" cy="54%" r="28%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#CCFBF1" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain6"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.04 0"/></filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky6)"/>
+  <!-- Warm market arches on left and right -->
+  <g fill="#EA580C" opacity="0.22">
+    <path d="M0 155 L175 155 L175 495 L0 495 Z"/>
+    <path d="M625 155 L800 155 L800 495 L625 495 Z"/>
+  </g>
+  <g fill="none" stroke="#9A3412" stroke-width="2" opacity="0.55">
+    <path d="M35 495 L35 280 Q95 215 155 280 L155 495"/>
+    <path d="M645 495 L645 280 Q705 215 765 280 L765 495"/>
+    <rect x="200" y="190" width="90" height="305" opacity="0.4"/>
+    <rect x="510" y="190" width="90" height="305" opacity="0.4"/>
+  </g>
+  <!-- Colorful cloth awnings & lanterns -->
+  <g>
+    <path d="M0 205 L180 205 L158 242 L0 242 Z" fill="#0F766E" opacity="0.72"/>
+    <path d="M620 205 L800 205 L800 242 L642 242 Z" fill="#D97706" opacity="0.75"/>
+    <line x1="0" y1="145" x2="800" y2="185" stroke="#78350F" stroke-width="1.5" opacity="0.4"/>
+    <circle cx="240" cy="172" r="10" fill="#F59E0B"/>
+    <circle cx="330" cy="178" r="9" fill="#EF4444" opacity="0.8"/>
+    <circle cx="470" cy="184" r="9" fill="#0F766E" opacity="0.8"/>
+    <circle cx="560" cy="190" r="10" fill="#F59E0B"/>
+  </g>
+  <!-- Ground street -->
+  <rect x="0" y="495" width="800" height="105" fill="#FDBA74" opacity="0.42"/>
+  <line x1="0" y1="495" x2="800" y2="495" stroke="#9A3412" stroke-width="1.2" opacity="0.3"/>
+  <!-- Bustling background market crowd silhouettes -->
+  <g fill="#7C2D12" opacity="0.32">
+    <circle cx="112" cy="365" r="16"/><rect x="94" y="384" width="36" height="111" rx="14"/>
+    <circle cx="232" cy="378" r="14"/><rect x="218" y="395" width="28" height="100" rx="12"/>
+    <circle cx="566" cy="374" r="15"/><rect x="550" y="392" width="32" height="103" rx="12"/>
+    <circle cx="690" cy="362" r="16"/><rect x="672" y="380" width="36" height="115" rx="14"/>
+  </g>
+  <!-- Subtle translucent golden-teal halo of stillness around the Jivanmukta -->
+  <circle cx="400" cy="365" r="145" fill="url(#halo6)"/>
+  <circle cx="400" cy="365" r="102" fill="none" stroke="#0F766E" stroke-width="1.8" opacity="0.52"/>
+  <circle cx="400" cy="365" r="122" fill="none" stroke="#D97706" stroke-width="1" stroke-dasharray="5 7" opacity="0.45"/>
+  <!-- Calm peaceful figure walking effortlessly in simple ivory linen -->
+  <g>
+    <circle cx="400" cy="298" r="20" fill="#1E293B"/>
+    <circle cx="400" cy="298" r="15" fill="#FDE68A" opacity="0.88"/>
+    <path d="M376 324 Q400 314 424 324 L436 462 L364 462 Z" fill="#FFFBEB" stroke="#0F766E" stroke-width="2"/>
+    <path d="M380 462 L374 495 M420 462 L426 495" stroke="#0F766E" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <rect width="800" height="600" filter="url(#grain6)" pointer-events="none"/>
+</svg>

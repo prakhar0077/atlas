@@ -3,6 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { BRAND_CONFIG } from "@/config/brand";
 import { LearningProgressState } from "@/types/curriculum";
+import { BookProgressState } from "@/types/books";
+
+const INITIAL_BOOK_PROGRESS: BookProgressState = {
+  modules: {},
+  bookmarkedSlides: [],
+  notes: {},
+  activeBook: null,
+};
 
 const INITIAL_PROGRESS: LearningProgressState = {
   version: 1,
@@ -10,6 +18,7 @@ const INITIAL_PROGRESS: LearningProgressState = {
   lessons: {},
   bookmarks: [],
   totalSecondsLearned: 0,
+  bookProgress: INITIAL_BOOK_PROGRESS,
 };
 
 const PROGRESS_EVENT_NAME = "atlas-progress-updated";
@@ -20,6 +29,27 @@ function sanitizeProgress(raw: unknown): LearningProgressState | null {
   if (typeof candidate.lessons !== "object" || candidate.lessons === null) {
     return null;
   }
+
+  const rawBook = candidate.bookProgress as Partial<BookProgressState> | undefined;
+  const bookProgress: BookProgressState = {
+    modules:
+      rawBook?.modules && typeof rawBook.modules === "object"
+        ? rawBook.modules
+        : {},
+    bookmarkedSlides: Array.isArray(rawBook?.bookmarkedSlides)
+      ? rawBook.bookmarkedSlides.filter((b): b is string => typeof b === "string")
+      : [],
+    notes:
+      rawBook?.notes && typeof rawBook.notes === "object"
+        ? rawBook.notes
+        : {},
+    activeBook:
+      rawBook?.activeBook &&
+      typeof rawBook.activeBook.bookId === "string" &&
+      typeof rawBook.activeBook.moduleId === "string"
+        ? rawBook.activeBook
+        : null,
+  };
 
   return {
     version: typeof candidate.version === "number" ? candidate.version : 1,
@@ -38,6 +68,7 @@ function sanitizeProgress(raw: unknown): LearningProgressState | null {
       Number.isFinite(candidate.totalSecondsLearned)
         ? candidate.totalSecondsLearned
         : 0,
+    bookProgress,
   };
 }
 
@@ -192,6 +223,109 @@ export function useLearningProgress() {
     [persist]
   );
 
+  const setBookActiveSlide = useCallback(
+    (bookId: string, moduleId: string, slideIndex: number) => {
+      const now = new Date().toISOString();
+      persist((prev) => {
+        const bp = prev.bookProgress ?? INITIAL_BOOK_PROGRESS;
+        const existing = bp.modules[moduleId];
+        const visitedSet = new Set(existing?.visitedSlideIndices ?? []);
+        visitedSet.add(slideIndex);
+        return {
+          ...prev,
+          bookProgress: {
+            ...bp,
+            activeBook: { bookId, moduleId, updatedAt: now },
+            modules: {
+              ...bp.modules,
+              [moduleId]: {
+                completed: existing?.completed ?? false,
+                completedAt: existing?.completedAt,
+                activeSlideIndex: slideIndex,
+                visitedSlideIndices: Array.from(visitedSet).sort((a, b) => a - b),
+                lastVisitedAt: now,
+              },
+            },
+          },
+        };
+      });
+    },
+    [persist]
+  );
+
+  const completeBookModule = useCallback(
+    (bookId: string, moduleId: string, forceValue?: boolean) => {
+      const now = new Date().toISOString();
+      persist((prev) => {
+        const bp = prev.bookProgress ?? INITIAL_BOOK_PROGRESS;
+        const existing = bp.modules[moduleId];
+        const nextCompleted =
+          typeof forceValue === "boolean"
+            ? forceValue
+            : !(existing?.completed ?? false);
+        return {
+          ...prev,
+          bookProgress: {
+            ...bp,
+            activeBook: { bookId, moduleId, updatedAt: now },
+            modules: {
+              ...bp.modules,
+              [moduleId]: {
+                completed: nextCompleted,
+                completedAt: nextCompleted ? now : undefined,
+                activeSlideIndex: existing?.activeSlideIndex ?? 0,
+                visitedSlideIndices: existing?.visitedSlideIndices ?? [],
+                lastVisitedAt: now,
+              },
+            },
+          },
+        };
+      });
+    },
+    [persist]
+  );
+
+  const toggleBookSlideBookmark = useCallback(
+    (slideKey: string) => {
+      persist((prev) => {
+        const bp = prev.bookProgress ?? INITIAL_BOOK_PROGRESS;
+        const exists = bp.bookmarkedSlides.includes(slideKey);
+        return {
+          ...prev,
+          bookProgress: {
+            ...bp,
+            bookmarkedSlides: exists
+              ? bp.bookmarkedSlides.filter((id) => id !== slideKey)
+              : [...bp.bookmarkedSlides, slideKey],
+          },
+        };
+      });
+    },
+    [persist]
+  );
+
+  const saveBookSlideNote = useCallback(
+    (slideKey: string, note: string) => {
+      persist((prev) => {
+        const bp = prev.bookProgress ?? INITIAL_BOOK_PROGRESS;
+        const nextNotes = { ...bp.notes };
+        if (note.trim().length === 0) {
+          delete nextNotes[slideKey];
+        } else {
+          nextNotes[slideKey] = note;
+        }
+        return {
+          ...prev,
+          bookProgress: {
+            ...bp,
+            notes: nextNotes,
+          },
+        };
+      });
+    },
+    [persist]
+  );
+
   const exportProgressJson = useCallback(() => {
     return JSON.stringify(progress, null, 2);
   }, [progress]);
@@ -231,6 +365,10 @@ export function useLearningProgress() {
     addTimeLearned,
     toggleLessonComplete,
     toggleBookmark,
+    setBookActiveSlide,
+    completeBookModule,
+    toggleBookSlideBookmark,
+    saveBookSlideNote,
     exportProgressJson,
     importProgressJson,
     resetProgress,

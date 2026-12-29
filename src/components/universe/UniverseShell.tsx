@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { Library, Search, User, Zap } from "lucide-react";
+import { Search, User } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/brand";
 import { useLearningProgress } from "@/hooks/useLearningProgress";
 import {
@@ -15,6 +14,7 @@ import {
 import { Course, Module } from "@/types/curriculum";
 import { HexUniverseCanvas } from "@/components/universe/HexUniverseCanvas";
 import { ModulePreviewDrawer } from "@/components/universe/ModulePreviewDrawer";
+import { BottomDock } from "@/components/universe/BottomDock";
 import { SearchModal } from "@/components/modals/SearchModal";
 import { SettingsModal } from "@/components/modals/SettingsModal";
 import { KnowledgeBankModal } from "@/components/modals/KnowledgeBankModal";
@@ -121,28 +121,11 @@ export function UniverseShell() {
       />
 
       {/* Bottom Floating Action Bar */}
-      <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-5 pt-2">
-        <div className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-3xl border border-obsidian-border bg-obsidian-surface/95 p-2 backdrop-blur-xl shadow-2xl">
-          <button
-            type="button"
-            onClick={() => setBankOpen(true)}
-            className="flex flex-col items-center justify-center gap-0.5 rounded-2xl px-3.5 py-2 text-zinc-300 hover:bg-white/5 hover:text-white transition active:scale-95 shrink-0"
-          >
-            <Library className="h-4 w-4" />
-            <span className="text-[10px] font-medium whitespace-nowrap">
-              Knowledge Bank
-            </span>
-          </button>
-
-          <Link
-            href={continueHref}
-            className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-coral px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-coral/25 hover:bg-coral-hover transition active:scale-[0.98]"
-          >
-            <Zap className="h-4 w-4 fill-current shrink-0" />
-            <span className="truncate">Continue Learning</span>
-          </Link>
-        </div>
-      </footer>
+      <BottomDock
+        activeTab="universe"
+        continueHref={continueHref}
+        onOpenBank={() => setBankOpen(true)}
+      />
 
       {/* Modals */}
       <ModulePreviewDrawer

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="wall3" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="48%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#134E4A"/>
+    </linearGradient>
+    <linearGradient id="beam3" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.85"/>
+      <stop offset="65%" stop-color="#F59E0B" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="grain3"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.055 0"/></filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#wall3)"/>
+  <!-- Twilight stone pathway -->
+  <path d="M0 390 L800 390 L800 600 L0 600 Z" fill="#171E2E"/>
+  <path d="M110 600 L310 390 L490 390 L700 600 Z" fill="#273244" opacity="0.72"/>
+  <line x1="0" y1="390" x2="800" y2="390" stroke="#FDE68A" stroke-opacity="0.25" stroke-width="1"/>
+  <!-- Dramatic rearing cobra shadow cast on left wall -->
+  <path d="M350 420 C275 412, 238 360, 260 302 C278 256, 224 235, 198 188 C178 150, 218 112, 264 134 C296 150, 290 198, 256 206 C244 208, 232 232, 272 252 C328 282, 315 360, 392 405 Z" fill="#06090F" opacity="0.88"/>
+  <circle cx="242" cy="158" r="4" fill="#EF4444" opacity="0.85"/>
+  <!-- Brass lantern & golden clarity beam from right -->
+  <polygon points="658,150 322,490 582,530" fill="url(#beam3)"/>
+  <g transform="translate(650,118)">
+    <rect x="-18" y="8" width="36" height="50" rx="8" fill="#FEF08A" stroke="#92400E" stroke-width="3"/>
+    <path d="M-24 8 L24 8 L12 -10 L-12 -10 Z" fill="#B45309"/>
+    <rect x="-22" y="58" width="44" height="10" rx="4" fill="#92400E"/>
+    <circle cx="0" cy="32" r="10" fill="#FFFFFF" opacity="0.9"/>
+  </g>
+  <!-- Harmless coiled hemp rope clearly lit on the ground -->
+  <g transform="translate(422,448)" fill="none" stroke-linecap="round">
+    <path d="M-85 16 C-65 -26, 22 -30, 56 0 C82 22, 12 46, -42 28 C-76 16, -24 -14, 34 -4" stroke="#D6B27A" stroke-width="18"/>
+    <path d="M-85 16 C-65 -26, 22 -30, 56 0 C82 22, 12 46, -42 28 C-76 16, -24 -14, 34 -4" stroke="#855828" stroke-width="3" stroke-dasharray="6 10"/>
+    <path d="M34 -4 C68 6, 98 18, 122 30" stroke="#D6B27A" stroke-width="14"/>
+  </g>
+  <!-- Soft floor illumination ring -->
+  <ellipse cx="430" cy="466" rx="132" ry="38" fill="#FDE68A" opacity="0.14"/>
+  <rect width="800" height="600" filter="url(#grain3)" pointer-events="none"/>
+</svg>

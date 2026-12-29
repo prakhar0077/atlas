@@ -335,6 +335,8 @@ export interface LessonProgressRecord {
   lastVisitedAt: string;
 }
 
+import type { BookProgressState } from "@/types/books";
+
 export interface LearningProgressState {
   version: number;
   activeLesson: {
@@ -346,4 +348,5 @@ export interface LearningProgressState {
   lessons: Record<string, LessonProgressRecord>;
   bookmarks: string[];
   totalSecondsLearned: number;
+  bookProgress?: BookProgressState;
 }

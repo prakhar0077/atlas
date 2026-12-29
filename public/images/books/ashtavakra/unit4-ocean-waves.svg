@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FAF3E0"/>
+      <stop offset="100%" stop-color="#EEDFC0"/>
+    </linearGradient>
+    <filter id="grain4"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.06 0"/></filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky4)"/>
+  <!-- Serene sun disc -->
+  <circle cx="620" cy="128" r="58" fill="#C2410C" opacity="0.78"/>
+  <!-- Deep Ocean Base Layers (Risograph indigo & teal bands) -->
+  <path d="M0 320 Q120 265 240 315 T480 310 T800 320 L800 600 L0 600 Z" fill="#1E3A5F"/>
+  <!-- Back giant curling wave -->
+  <path d="M120 355 C140 190, 310 135, 395 215 C325 205, 290 255, 315 355 Z" fill="#0F4C5C"/>
+  <path d="M120 355 C140 190, 310 135, 395 215 C340 175, 250 185, 195 280" fill="none" stroke="#FAF3E0" stroke-width="6" stroke-linecap="round"/>
+  <!-- Mid curling wave right -->
+  <path d="M470 390 C495 245, 640 215, 708 278 C648 265, 610 312, 628 390 Z" fill="#0F766E"/>
+  <path d="M470 390 C495 245, 640 215, 708 278" fill="none" stroke="#FAF3E0" stroke-width="5" stroke-linecap="round"/>
+  <!-- Seamless rolling foreground ocean bands -->
+  <path d="M0 400 Q110 330 230 390 T470 385 T710 395 T800 380 L800 600 L0 600 Z" fill="#164E63"/>
+  <path d="M0 448 Q160 390 320 445 T640 438 T800 450 L800 600 L0 600 Z" fill="#0E3450"/>
+  <path d="M0 508 Q180 462 360 510 T720 502 T800 512 L800 600 L0 600 Z" fill="#0B2338"/>
+  <!-- Foam arcs & risograph spray dots -->
+  <g fill="#FAF3E0" opacity="0.9">
+    <circle cx="408" cy="212" r="5"/>
+    <circle cx="424" cy="226" r="4"/>
+    <circle cx="388" cy="196" r="3.5"/>
+    <circle cx="718" cy="272" r="4.5"/>
+    <circle cx="734" cy="288" r="3"/>
+    <circle cx="242" cy="368" r="4"/>
+    <circle cx="152" cy="396" r="3"/>
+    <circle cx="515" cy="422" r="4"/>
+  </g>
+  <g fill="none" stroke="#FAF3E0" stroke-width="2.2" opacity="0.45">
+    <path d="M30 432 Q110 400 185 430"/>
+    <path d="M310 482 Q405 452 495 482"/>
+    <path d="M580 540 Q665 516 750 540"/>
+  </g>
+  <rect width="800" height="600" filter="url(#grain4)" pointer-events="none"/>
+</svg>

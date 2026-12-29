@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="room5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B2A2E"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="cone5" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+    </linearGradient>
+    <filter id="grain5"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.045 0"/></filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#room5)"/>
+  <!-- Light beam from vintage projector -->
+  <polygon points="150,285 415,120 415,440 150,315" fill="url(#cone5)"/>
+  <!-- Vintage Cinema Projector on left -->
+  <g transform="translate(88,285)">
+    <rect x="-42" y="-32" width="90" height="62" rx="10" fill="#1E293B" stroke="#D9A441" stroke-width="2.5"/>
+    <circle cx="-18" cy="-48" r="24" fill="#334155" stroke="#D9A441" stroke-width="2.5"/>
+    <circle cx="-18" cy="-48" r="8" fill="#0F172A"/>
+    <circle cx="28" cy="-48" r="19" fill="#334155" stroke="#D9A441" stroke-width="2.5"/>
+    <circle cx="28" cy="-48" r="6" fill="#0F172A"/>
+    <polygon points="48,-12 70,-22 70,22 48,12" fill="#D9A441"/>
+    <circle cx="70" cy="0" r="9" fill="#FEF08A"/>
+    <line x1="-22" y1="30" x2="-38" y2="112" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+    <line x1="26" y1="30" x2="42" y2="112" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <!-- Crisp Pure White Untouched Movie Screen -->
+  <rect x="398" y="102" width="342" height="356" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="6"/>
+  <!-- Spotless outer margin frame emphasizing it stays untouched -->
+  <rect x="424" y="128" width="290" height="304" rx="4" fill="#F8FAFC" stroke="#0F766E" stroke-width="1" stroke-dasharray="4 5" opacity="0.45"/>
+  <!-- Projected Drama inside the Screen: Fire, Rain, Crown -->
+  <!-- Fire flame -->
+  <path d="M482 372 C460 330, 480 288, 502 260 C512 292, 536 305, 526 372 Z" fill="#F97316"/>
+  <path d="M492 372 C482 345, 495 322, 504 306 C512 325, 520 338, 514 372 Z" fill="#FACC15"/>
+  <!-- Rain cloud -->
+  <path d="M568 232 Q582 198 618 205 Q644 185 668 212 Q682 222 674 236 Z" fill="#3B82F6"/>
+  <g stroke="#3B82F6" stroke-width="3" stroke-linecap="round">
+    <line x1="590" y1="250" x2="584" y2="288"/>
+    <line x1="618" y1="254" x2="612" y2="300"/>
+    <line x1="646" y1="250" x2="640" y2="286"/>
+  </g>
+  <!-- Floating golden crown -->
+  <polygon points="562,368 572,324 596,348 618,318 640,348 664,324 674,368" fill="#EAB308"/>
+  <!-- Subtle floor theater seats silhouette -->
+  <g fill="#07151A" opacity="0.9">
+    <rect x="0" y="510" width="800" height="90"/>
+    <path d="M360 510 Q380 482 410 482 Q440 482 460 510 Z"/>
+    <path d="M500 510 Q520 482 550 482 Q580 482 600 510 Z"/>
+    <path d="M640 510 Q660 482 690 482 Q720 482 740 510 Z"/>
+  </g>
+  <rect width="800" height="600" filter="url(#grain5)" pointer-events="none"/>
+</svg>
