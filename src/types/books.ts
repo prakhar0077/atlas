@@ -30,7 +30,8 @@ export interface ImprintSlide {
       | "witness-vs-mind"
       | "anxiety-loop"
       | "persona-masks"
-      | "rope-and-snake";
+      | "rope-and-snake"
+      | "temple-space";
     labels?: Array<{ text: string; side: "left" | "right"; color?: string }>;
     sanskritText?: string;
     transliteration?: string;

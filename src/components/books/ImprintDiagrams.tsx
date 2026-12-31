@@ -183,8 +183,182 @@ export function ImprintVisualStage({
     );
   }
 
-  // 2. Animated SVG Diagram (Witness vs Mind OR Rope and Snake)
+  // 2. Animated SVG Diagram (Witness vs Mind, Rope & Snake, or Temple Space)
   if (visual.kind === "animated-svg-diagram") {
+    if (visual.diagramVariant === "temple-space") {
+      // 01 temple-space: Draw amber walls around "Inside". Tilt one wall, then open both.
+      // A single teal grid spans "Inside" and "Outside" without bending.
+      return (
+        <div className="relative flex h-full w-full items-center justify-center px-3 py-2">
+          <svg
+            viewBox="0 0 320 220"
+            className="h-full w-full max-w-[360px] overflow-visible"
+            role="img"
+            aria-label="Temple walls bending and opening while space remains unchanged"
+          >
+            {/* Unbroken Teal Space Grid (spanning Inside & Outside continuously) */}
+            <g
+              stroke="#14B8A6"
+              strokeWidth="0.9"
+              strokeOpacity={darkMode ? 0.34 : 0.38}
+            >
+              {[40, 76, 112, 148, 184].map((y) => (
+                <line key={`h-${y}`} x1="20" y1={y} x2="300" y2={y} />
+              ))}
+              {[40, 80, 120, 160, 200, 240, 280].map((x) => (
+                <line key={`v-${x}`} x1={x} y1="24" x2={x} y2="196" />
+              ))}
+            </g>
+
+            {/* Space Labels */}
+            <text
+              x="54"
+              y="112"
+              textAnchor="middle"
+              fontSize="10"
+              fontFamily="monospace"
+              fontWeight="700"
+              fill={darkMode ? "#94A3B8" : "#64748B"}
+            >
+              OUTSIDE
+            </text>
+            <text
+              x="266"
+              y="112"
+              textAnchor="middle"
+              fontSize="10"
+              fontFamily="monospace"
+              fontWeight="700"
+              fill={darkMode ? "#94A3B8" : "#64748B"}
+            >
+              OUTSIDE
+            </text>
+            <text
+              x="160"
+              y="116"
+              textAnchor="middle"
+              fontSize="11"
+              fontFamily="monospace"
+              fontWeight="700"
+              fill={darkMode ? "#5EEAD4" : "#0F766E"}
+            >
+              INSIDE
+            </text>
+
+            {/* Left Amber Temple Wall — tilts slightly then opens outward */}
+            <motion.g
+              style={{ transformOrigin: "110px 164px" }}
+              initial={reduceMotion ? { rotate: -58, opacity: 0.35 } : { rotate: 0, opacity: 1 }}
+              animate={
+                reduceMotion
+                  ? { rotate: -58, opacity: 0.35 }
+                  : { rotate: [0, 12, -58, -58, 0], opacity: [1, 1, 0.38, 0.38, 1] }
+              }
+              transition={{
+                duration: 7,
+                times: [0, 0.25, 0.58, 0.86, 1],
+                repeat: reduceMotion ? 0 : Infinity,
+                ease: "easeInOut",
+              }}
+            >
+              <line
+                x1="110"
+                y1="164"
+                x2="110"
+                y2="68"
+                stroke="#F59E0B"
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+            </motion.g>
+
+            {/* Right Amber Temple Wall — opens outward */}
+            <motion.g
+              style={{ transformOrigin: "210px 164px" }}
+              initial={reduceMotion ? { rotate: 58, opacity: 0.35 } : { rotate: 0, opacity: 1 }}
+              animate={
+                reduceMotion
+                  ? { rotate: 58, opacity: 0.35 }
+                  : { rotate: [0, 0, 58, 58, 0], opacity: [1, 1, 0.38, 0.38, 1] }
+              }
+              transition={{
+                duration: 7,
+                times: [0, 0.25, 0.58, 0.86, 1],
+                repeat: reduceMotion ? 0 : Infinity,
+                ease: "easeInOut",
+              }}
+            >
+              <line
+                x1="210"
+                y1="164"
+                x2="210"
+                y2="68"
+                stroke="#F59E0B"
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+            </motion.g>
+
+            {/* Amber Temple Roof Arch — lifts & fades gently when walls open */}
+            <motion.path
+              d="M100 68 L160 32 L220 68"
+              fill="none"
+              stroke="#F59E0B"
+              strokeWidth="4"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              initial={reduceMotion ? { y: -14, opacity: 0.25 } : { y: 0, opacity: 1 }}
+              animate={
+                reduceMotion
+                  ? { y: -14, opacity: 0.25 }
+                  : { y: [0, 0, -14, -14, 0], opacity: [1, 1, 0.22, 0.22, 1] }
+              }
+              transition={{
+                duration: 7,
+                times: [0, 0.25, 0.58, 0.86, 1],
+                repeat: reduceMotion ? 0 : Infinity,
+                ease: "easeInOut",
+              }}
+            />
+
+            {/* Amber Base Floor */}
+            <line
+              x1="102"
+              y1="164"
+              x2="218"
+              y2="164"
+              stroke="#F59E0B"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+            />
+
+            {/* Subtle Unmoving Center Dot */}
+            <motion.circle
+              cx="160"
+              cy="100"
+              r="3.5"
+              fill="#14B8A6"
+              animate={reduceMotion ? undefined : { scale: [1, 1.35, 1], opacity: [0.7, 1, 0.7] }}
+              transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+            />
+
+            {/* Bottom Caption */}
+            <text
+              x="160"
+              y="212"
+              textAnchor="middle"
+              fontSize="10"
+              fontFamily="serif"
+              fontWeight="700"
+              fill={darkMode ? "#5EEAD4" : "#0F766E"}
+            >
+              Walls tilt and fall — the space never bends
+            </text>
+          </svg>
+        </div>
+      );
+    }
+
     if (visual.diagramVariant === "rope-and-snake") {
       return (
         <div className="relative flex h-full w-full items-center justify-center px-3 py-3">
@@ -526,7 +700,7 @@ export function ImprintVisualStage({
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="relative font-serif text-2xl sm:text-3xl font-semibold leading-relaxed tracking-wide"
+          className="relative whitespace-pre-line font-serif text-xl sm:text-2xl font-semibold leading-relaxed tracking-wide max-w-md"
           style={{ color: darkMode ? "#99F6E4" : "#0F766E" }}
         >
           {visual.sanskritText}
@@ -539,11 +713,11 @@ export function ImprintVisualStage({
           initial={reduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.25, duration: 0.6 }}
-          className={`relative font-serif italic text-sm sm:text-base max-w-xs ${
+          className={`relative whitespace-pre-line font-serif italic text-xs sm:text-sm max-w-md leading-relaxed ${
             darkMode ? "text-zinc-300" : "text-slate-600"
           }`}
         >
-          “{visual.transliteration}”
+          {visual.transliteration}
         </motion.p>
       </div>
     );
