@@ -30,12 +30,39 @@ import {
 } from "@/components/reader/KurukshetraWidgets";
 
 const DialogueBlock = dynamic(() => import("./DialogueBlock"));
+const AshtavakraLessonWidgets = {
+  PullQuoteBlock: dynamic(() =>
+    import("./AshtavakraLessonWidgets").then((m) => m.PullQuoteBlock)
+  ),
+  InterpretiveDebateBlock: dynamic(() =>
+    import("./AshtavakraLessonWidgets").then((m) => m.InterpretiveDebateBlock)
+  ),
+  UnansweredThreadLedger: dynamic(() =>
+    import("./AshtavakraLessonWidgets").then((m) => m.UnansweredThreadLedger)
+  ),
+  PracticeVsIdentityAuditor: dynamic(() =>
+    import("./AshtavakraLessonWidgets").then((m) => m.PracticeVsIdentityAuditor)
+  ),
+  CivicRemediationLedger: dynamic(() =>
+    import("./AshtavakraLessonWidgets").then((m) => m.CivicRemediationLedger)
+  ),
+};
 
 export function SingleStoryBlock({ block }: { block: StoryBlock }) {
   switch (block.type) {
     case "ashtavakraDiagram":
     case "ashtavakraVerse":
       return <DialogueBlock block={block} />;
+    case "pullQuote":
+      return <AshtavakraLessonWidgets.PullQuoteBlock block={block} />;
+    case "interpretiveDebate":
+      return <AshtavakraLessonWidgets.InterpretiveDebateBlock block={block} />;
+    case "unansweredThreadLedger":
+      return <AshtavakraLessonWidgets.UnansweredThreadLedger />;
+    case "practiceVsIdentityAuditor":
+      return <AshtavakraLessonWidgets.PracticeVsIdentityAuditor />;
+    case "civicRemediationLedger":
+      return <AshtavakraLessonWidgets.CivicRemediationLedger />;
     case "chapterAnchor":
       return <ChapterAnchorBlock block={block} />;
     case "narrativeText":

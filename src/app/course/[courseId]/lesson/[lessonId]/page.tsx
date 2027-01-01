@@ -25,16 +25,20 @@ export default async function LessonPage({
 }) {
   const { courseId, lessonId } = await params;
   if (courseId === dialogue.id) {
-    const unit = dialogue.modules[0];
-    const index = unit.lessons.findIndex((lesson) => lesson.id === lessonId);
+    const allLessons = getCourseLessons(dialogue);
+    const index = allLessons.findIndex((lesson) => lesson.id === lessonId);
     if (index < 0) notFound();
+    const activeLesson = allLessons[index];
+    const ownerModule =
+      dialogue.modules.find((m) => m.id === activeLesson.moduleId) ??
+      dialogue.modules[0];
     return (
       <LessonReaderClient
         course={dialogue}
-        module={unit}
-        lesson={unit.lessons[index]}
-        prevLesson={unit.lessons[index - 1] ?? null}
-        nextLesson={unit.lessons[index + 1] ?? null}
+        module={ownerModule}
+        lesson={activeLesson}
+        prevLesson={allLessons[index - 1] ?? null}
+        nextLesson={allLessons[index + 1] ?? null}
       />
     );
   }

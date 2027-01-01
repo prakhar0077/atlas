@@ -59,6 +59,21 @@ export type StoryBlock =
       note: string;
     }
   | { id: string; type: "ashtavakraDiagram"; variant: "witness" | "ocean" }
+  | { id: string; type: "pullQuote"; text: string; attribution?: string }
+  | {
+      id: string;
+      type: "interpretiveDebate";
+      title?: string;
+      leftLabel: string;
+      leftBody: string;
+      leftCost: string;
+      rightLabel: string;
+      rightBody: string;
+      rightCost: string;
+    }
+  | { id: string; type: "unansweredThreadLedger" }
+  | { id: string; type: "practiceVsIdentityAuditor" }
+  | { id: string; type: "civicRemediationLedger" }
   | {
       id: string;
       type: "chapterAnchor";
