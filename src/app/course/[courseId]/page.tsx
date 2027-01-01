@@ -1,10 +1,11 @@
 import { Suspense } from "react";
+import { dialogue } from "@/data/lessons/ashtavakra-gita";
 import { notFound } from "next/navigation";
 import { getAllCourses, getCourseById } from "@/lib/curriculum";
 import { CoursePathwayClient } from "@/components/course/CoursePathwayClient";
 
 export function generateStaticParams() {
-  return getAllCourses().map((c) => ({ courseId: c.id }));
+  return [...getAllCourses(), dialogue].map((c) => ({ courseId: c.id }));
 }
 
 export default async function CoursePathwayPage({
@@ -13,7 +14,7 @@ export default async function CoursePathwayPage({
   params: Promise<{ courseId: string }>;
 }) {
   const { courseId } = await params;
-  const course = getCourseById(courseId);
+  const course = courseId === dialogue.id ? dialogue : getCourseById(courseId);
 
   if (!course) {
     notFound();

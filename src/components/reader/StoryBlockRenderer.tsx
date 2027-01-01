@@ -1,6 +1,7 @@
 "use client";
 
 import { StoryBlock } from "@/types/curriculum";
+import dynamic from "next/dynamic";
 import {
   AvatarQuoteBlock,
   BookQuoteCardBlock,
@@ -28,8 +29,13 @@ import {
   WarriorKitMatrix,
 } from "@/components/reader/KurukshetraWidgets";
 
+const DialogueBlock = dynamic(() => import("./DialogueBlock"));
+
 export function SingleStoryBlock({ block }: { block: StoryBlock }) {
   switch (block.type) {
+    case "ashtavakraDiagram":
+    case "ashtavakraVerse":
+      return <DialogueBlock block={block} />;
     case "chapterAnchor":
       return <ChapterAnchorBlock block={block} />;
     case "narrativeText":

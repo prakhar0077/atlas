@@ -49,7 +49,20 @@ export interface NarrativeSegment {
 export type StoryBlock =
   | {
       id: string;
+      type: "ashtavakraVerse";
+      ref: string;
+      speaker: string;
+      line1: string;
+      line2: string;
+      iast: string;
+      translation: string;
+      note: string;
+    }
+  | { id: string; type: "ashtavakraDiagram"; variant: "witness" | "ocean" }
+  | {
+      id: string;
       type: "chapterAnchor";
+      scrollTitle?: string;
       anchorLabel: string;
       title: string;
       subtitle?: string;

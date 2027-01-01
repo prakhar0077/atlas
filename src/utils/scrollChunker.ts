@@ -167,7 +167,9 @@ export function buildScrollSlides({
         id: `slide-${block.id}`,
         sourceBlockId: block.id,
         kind: "block",
-        block,
+        block: block.type === "chapterAnchor" && block.scrollTitle
+          ? { ...block, title: block.scrollTitle }
+          : block,
       });
     }
   } else if (lesson.blueprint) {
