@@ -239,13 +239,13 @@ export function ArchetypeTradeoffExplorer() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
             <div className={`p-3 border rounded-md ${darkInk ? "border-emerald-500/30 bg-emerald-500/10" : "border-emerald-600/30 bg-emerald-500/10"}`}>
-              <p className="font-mono text-[10px] uppercase tracking-wider font-bold text-emerald-600 dark:text-emerald-400 mb-1">
+              <p className="micro-label font-bold text-emerald-600 dark:text-emerald-400 mb-1">
                 Best For
               </p>
               <p className="leading-snug">{active.idealFor}</p>
             </div>
             <div className={`p-3 border rounded-md ${darkInk ? "border-amber-500/30 bg-amber-500/10" : "border-amber-600/30 bg-amber-500/10"}`}>
-              <p className="font-mono text-[10px] uppercase tracking-wider font-bold text-amber-700 dark:text-amber-400 mb-1">
+              <p className="micro-label font-bold text-amber-700 dark:text-amber-400 mb-1">
                 Watch Out
               </p>
               <p className="leading-snug">{active.warning}</p>
@@ -626,7 +626,7 @@ export function WarriorKitMatrix() {
     >
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-current/15">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em]" style={{ color: accentPrimary }}>
+          <p className="micro-label" style={{ color: accentPrimary }}>
             DOSSIER // ASYMMETRIC ROSTER MATRIX
           </p>
           <h3 className={`${artTheme.headlineClass} text-xl sm:text-2xl font-bold mt-0.5`}>
@@ -634,7 +634,7 @@ export function WarriorKitMatrix() {
           </h3>
         </div>
         <span
-          className="font-mono text-[10px] font-bold uppercase tracking-widest px-2 py-1 border"
+          className="micro-label font-bold px-2 py-1 border"
           style={{ borderColor: accentPrimary, color: accentPrimary }}
         >
           {warrior.roleTag}
@@ -667,7 +667,7 @@ export function WarriorKitMatrix() {
                   : undefined
               }
             >
-              <span className="block font-mono text-[9px] uppercase tracking-widest opacity-70">
+              <span className="block micro-label opacity-70">
                 FILE
               </span>
               <span className="block text-sm font-bold">{w.name}</span>
@@ -861,7 +861,7 @@ export function UnityMovieSetMap() {
     >
       <div className="mb-4">
         <p
-          className="font-mono text-[10px] uppercase tracking-[0.2em] mb-1"
+          className="micro-label mb-1"
           style={{ color: accentSecondary }}
         >
           CAD SPEC // 6-NODE MENTAL MODEL
@@ -903,7 +903,7 @@ export function UnityMovieSetMap() {
             >
               <Icon className="w-4 h-4 shrink-0 mt-0.5" />
               <div className="min-w-0">
-                <span className="block font-mono text-[10px] opacity-75">
+                <span className="block micro-label opacity-75">
                   0{idx + 1} · {n.metaphor}
                 </span>
                 <span className="block text-sm font-bold truncate">{n.name}</span>
@@ -931,13 +931,13 @@ export function UnityMovieSetMap() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
             <div className={`p-3 border rounded-sm ${darkInk ? "border-white/10 bg-white/5" : "border-blue-200 bg-blue-50/60"}`}>
-              <p className="font-mono text-[10px] uppercase tracking-wider font-bold mb-1" style={{ color: accentPrimary }}>
+              <p className="micro-label font-bold mb-1" style={{ color: accentPrimary }}>
                 What AI Writes
               </p>
               <p className="leading-snug">{node.aiWrites}</p>
             </div>
             <div className={`p-3 border rounded-sm ${darkInk ? "border-white/10 bg-white/5" : "border-cyan-200 bg-cyan-50/60"}`}>
-              <p className="font-mono text-[10px] uppercase tracking-wider font-bold mb-1" style={{ color: accentSecondary }}>
+              <p className="micro-label font-bold mb-1" style={{ color: accentSecondary }}>
                 What You Tweak
               </p>
               <p className="leading-snug">{node.youTweak}</p>
@@ -1045,7 +1045,7 @@ export function VerticalSlicePicker() {
     >
       <div className="mb-5">
         <p
-          className="font-mono text-[10px] uppercase tracking-[0.2em] mb-1"
+          className="micro-label mb-1"
           style={{ color: accentPrimary }}
         >
           DECISION MATRIX // LEVEL 1 VERTICAL SLICE
@@ -1090,7 +1090,7 @@ export function VerticalSlicePicker() {
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <span
-                    className="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5"
+                    className="micro-label font-bold px-2 py-0.5"
                     style={
                       isActive
                         ? { backgroundColor: accentPrimary, color: textOnAccent }

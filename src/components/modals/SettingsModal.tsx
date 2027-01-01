@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/brand";
 import { formatDurationCompact } from "@/lib/curriculum";
+import { useOverlayDismiss } from "@/hooks/useOverlayDismiss";
 
 interface SettingsModalProps {
   open: boolean;
@@ -37,12 +38,15 @@ export function SettingsModal({
   resetProgress,
 }: SettingsModalProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [statusMsg, setStatusMsg] = useState<{
     type: "ok" | "err";
     text: string;
   } | null>(null);
   const [copied, setCopied] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+
+  useOverlayDismiss(open, onClose, { containerRef: dialogRef });
 
   const handleDownloadJson = () => {
     const json = exportProgressJson();
@@ -95,6 +99,11 @@ export function SettingsModal({
           onClick={onClose}
         >
           <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Settings and data backup"
             initial={{ opacity: 0, y: 32, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}

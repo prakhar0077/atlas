@@ -240,7 +240,7 @@ export function ModuleAccordion({
                           {lesson.estimatedMinutes} min
                         </span>
                         {lesson.formats.map((fmt) => (
-                          <FormatPill key={fmt} format={fmt} />
+                          <FormatPill key={fmt} format={fmt} tone="dark" />
                         ))}
                       </div>
                     </Link>

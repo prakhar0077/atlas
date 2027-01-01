@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -18,6 +19,7 @@ import {
   getCourseStats,
   getLessonById,
 } from "@/lib/curriculum";
+import { useOverlayDismiss } from "@/hooks/useOverlayDismiss";
 
 interface KnowledgeBankModalProps {
   open: boolean;
@@ -32,7 +34,10 @@ export function KnowledgeBankModal({
   progress,
   onOpenSettings,
 }: KnowledgeBankModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const activeCourses = getActiveCourses();
+
+  useOverlayDismiss(open, onClose, { containerRef: dialogRef });
 
   const bookmarkedLessons = progress.bookmarks
     .map((lessonId) => {
@@ -55,6 +60,11 @@ export function KnowledgeBankModal({
           onClick={onClose}
         >
           <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Knowledge Bank"
             initial={{ opacity: 0, y: 40, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 30, scale: 0.98 }}

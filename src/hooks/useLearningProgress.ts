@@ -107,6 +107,9 @@ export function useLearningProgress() {
     (updater: (prev: LearningProgressState) => LearningProgressState) => {
       setProgress((prev) => {
         const next = updater(prev);
+        if (next === prev) {
+          return prev;
+        }
         if (typeof window !== "undefined") {
           try {
             window.localStorage.setItem(
@@ -126,9 +129,23 @@ export function useLearningProgress() {
 
   const setActiveReadingPosition = useCallback(
     (courseId: string, moduleId: string, lessonId: string, scrollPercent?: number) => {
-      const now = new Date().toISOString();
       persist((prev) => {
         const existing = prev.lessons[lessonId];
+        const nextScrollPercent =
+          typeof scrollPercent === "number"
+            ? Math.max(0, Math.min(100, Math.round(scrollPercent)))
+            : existing?.scrollPercent ?? 0;
+
+        const sameActive =
+          prev.activeLesson?.courseId === courseId &&
+          prev.activeLesson?.moduleId === moduleId &&
+          prev.activeLesson?.lessonId === lessonId;
+
+        if (sameActive && existing && existing.scrollPercent === nextScrollPercent) {
+          return prev;
+        }
+
+        const now = new Date().toISOString();
         return {
           ...prev,
           activeLesson: {
@@ -142,10 +159,7 @@ export function useLearningProgress() {
             [lessonId]: {
               completed: existing?.completed ?? false,
               completedAt: existing?.completedAt,
-              scrollPercent:
-                typeof scrollPercent === "number"
-                  ? Math.max(0, Math.min(100, Math.round(scrollPercent)))
-                  : existing?.scrollPercent ?? 0,
+              scrollPercent: nextScrollPercent,
               timeSpentSeconds: existing?.timeSpentSeconds ?? 0,
               lastVisitedAt: now,
             },

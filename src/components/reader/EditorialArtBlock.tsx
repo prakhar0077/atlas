@@ -84,7 +84,7 @@ export function EditorialArtBlock({
         )}
 
         <span
-          className="absolute top-3 left-3 rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest shadow-sm"
+          className="micro-label absolute top-3 left-3 rounded px-2 py-0.5 font-bold shadow-sm"
           style={{ backgroundColor: accentPrimary, color: textOnAccent }}
         >
           {STYLE_LABELS[block.artStyle]}
@@ -104,7 +104,7 @@ export function EditorialArtBlock({
           {block.caption}
         </span>
         {block.creditOrTag && (
-          <span className="font-mono text-[10px] uppercase tracking-wider opacity-65 shrink-0">
+          <span className="micro-label opacity-65 shrink-0">
             {block.creditOrTag}
           </span>
         )}

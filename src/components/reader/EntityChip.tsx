@@ -171,7 +171,7 @@ export function MarginEntityPeek({ entity }: { entity: EntityReference }) {
       <div className="mt-1.5 text-xs font-semibold leading-tight">
         {entity.name}
       </div>
-      <div className="font-mono text-[10px] opacity-60">{entity.dates}</div>
+      <div className="micro-label opacity-60">{entity.dates}</div>
     </motion.aside>
   );
 }

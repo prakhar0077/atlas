@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import {
   ArrowRight,
   ArrowUp,
@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Book, BookModule, ImprintSlide } from "@/types/books";
 import { useLearningProgress } from "@/hooks/useLearningProgress";
+import { EASE_OUT, SPRING_SNAPPY, SPRING_SOFT } from "@/lib/motion";
 import { ImprintVisualStage } from "@/components/books/ImprintDiagrams";
 
 interface ImprintDeckClientProps {
@@ -34,6 +35,7 @@ export function ImprintDeckClient({
 }: ImprintDeckClientProps) {
   const {
     progress,
+    hydrated,
     setBookActiveSlide,
     completeBookModule,
     toggleBookSlideBookmark,
@@ -41,8 +43,11 @@ export function ImprintDeckClient({
   } = useLearningProgress();
 
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const hasRestoredRef = useRef(false);
   const [darkMode, setDarkMode] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [showResumedPill, setShowResumedPill] = useState(false);
   const [deepDiveSlide, setDeepDiveSlide] = useState<ImprintSlide | null>(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
@@ -65,13 +70,62 @@ export function ImprintDeckClient({
     } catch {
       // ignore
     }
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduceMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReduceMotion(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
   }, []);
 
+  // Reset restore guard when changing modules
   useEffect(() => {
+    hasRestoredRef.current = false;
+    setShowResumedPill(false);
+  }, [mod.id]);
+
+  // Restore saved active slide index on mount after hydration for incomplete modules
+  useEffect(() => {
+    if (!hydrated || hasRestoredRef.current) return;
+    hasRestoredRef.current = true;
+
+    if (!hasSlides) return;
+    const savedMod = progress.bookProgress?.modules?.[mod.id];
+    if (!savedMod || savedMod.completed || savedMod.activeSlideIndex <= 0) {
+      return;
+    }
+
+    const targetIdx = Math.min(savedMod.activeSlideIndex, mod.slides.length - 1);
+    if (targetIdx <= 0) return;
+
+    setActiveIndex(targetIdx);
+    setShowResumedPill(true);
+
+    const rafId = requestAnimationFrame(() => {
+      const el = scrollerRef.current;
+      if (el) {
+        el.scrollTo({
+          top: targetIdx * el.clientHeight,
+          behavior: "instant" as ScrollBehavior,
+        });
+      }
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [hydrated, hasSlides, mod.id, mod.slides.length, progress.bookProgress?.modules]);
+
+  useEffect(() => {
+    if (!hydrated || !hasRestoredRef.current) return;
     if (hasSlides && activeIndex < mod.slides.length) {
       setBookActiveSlide(book.id, mod.id, activeIndex);
     }
-  }, [activeIndex, book.id, mod.id, mod.slides.length, hasSlides, setBookActiveSlide]);
+  }, [
+    hydrated,
+    activeIndex,
+    book.id,
+    mod.id,
+    mod.slides.length,
+    hasSlides,
+    setBookActiveSlide,
+  ]);
 
   useEffect(() => {
     if (notesOpen && currentSlideKey) {
@@ -148,7 +202,17 @@ export function ImprintDeckClient({
     });
   };
 
+  const handleJumpToStart = () => {
+    setShowResumedPill(false);
+    setActiveIndex(0);
+    scrollerRef.current?.scrollTo({
+      top: 0,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  };
+
   return (
+    <MotionConfig reducedMotion="user">
     <div
       className={`relative h-[100dvh] w-full overflow-hidden transition-colors duration-300 ${
         darkMode ? "bg-[#0D1015] text-zinc-100" : "bg-[#F4F5F7] text-[#17191C]"
@@ -178,7 +242,7 @@ export function ImprintDeckClient({
             <motion.div
               initial={false}
               animate={{ width: `${progressPercent}%` }}
-              transition={{ duration: 0.35, ease: "easeOut" }}
+              transition={{ duration: reduceMotion ? 0.01 : 0.35, ease: EASE_OUT }}
               className="h-full rounded-full"
               style={{ backgroundColor: book.accentColor }}
             />
@@ -199,6 +263,44 @@ export function ImprintDeckClient({
         </button>
       </header>
 
+      {/* One-time dismissible Resume Pill */}
+      <AnimatePresence>
+        {showResumedPill && (
+          <motion.div
+            initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={SPRING_SNAPPY}
+            className="fixed left-1/2 top-16 z-30 -translate-x-1/2"
+          >
+            <div
+              className={`inline-flex items-center gap-1 rounded-full border pl-3 pr-1.5 py-1 text-[11px] font-semibold shadow-md backdrop-blur-md whitespace-nowrap ${
+                darkMode
+                  ? "border-white/15 bg-[#1B1F27]/95 text-zinc-100"
+                  : "border-slate-200 bg-white/95 text-slate-800"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={handleJumpToStart}
+                className="inline-flex items-center gap-1.5 min-h-[28px] hover:underline"
+              >
+                <span>Resumed where you left off</span>
+                <span style={{ color: book.accentColor }}>· Top</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowResumedPill(false)}
+                aria-label="Dismiss resumed notice"
+                className="flex h-6 w-6 items-center justify-center rounded-full opacity-60 hover:opacity-100 transition"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Immersive Box-Free Vertical Snap-Scroll Canvas */}
       <div
         ref={scrollerRef}
@@ -213,10 +315,10 @@ export function ImprintDeckClient({
                 className="flex h-[100dvh] w-full snap-start snap-always flex-col justify-between px-5 pt-20 pb-24 sm:px-10 md:px-12"
               >
                 <motion.div
-                  initial={{ opacity: 0.9, y: 8 }}
+                  initial={reduceMotion ? false : { opacity: 0.9, y: 8 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: "some" }}
-                  transition={{ duration: 0.35 }}
+                  transition={reduceMotion ? { duration: 0.01 } : SPRING_SOFT}
                   className="mx-auto flex h-full w-full max-w-[560px] flex-col justify-between"
                 >
                   {/* Top Open Editorial Copy (Zero Box!) */}
@@ -249,6 +351,8 @@ export function ImprintDeckClient({
                       visual={slide.visual}
                       accentColor={book.accentColor}
                       darkMode={darkMode}
+                      reduceMotion={reduceMotion}
+                      isActive={Math.abs(idx - activeIndex) <= 1}
                     />
                   </div>
 
@@ -483,10 +587,10 @@ export function ImprintDeckClient({
               className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ y: "100%" }}
+              initial={reduceMotion ? { opacity: 1 } : { y: "100%" }}
               animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+              exit={reduceMotion ? { opacity: 0 } : { y: "100%" }}
+              transition={reduceMotion ? { duration: 0.1 } : SPRING_SNAPPY}
               className={`fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[80dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl p-6 pb-9 shadow-2xl ${
                 darkMode
                   ? "bg-[#1A1E26] text-zinc-100"
@@ -552,10 +656,10 @@ export function ImprintDeckClient({
               className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
             />
             <motion.div
-              initial={{ y: "100%" }}
+              initial={reduceMotion ? { opacity: 1 } : { y: "100%" }}
               animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+              exit={reduceMotion ? { opacity: 0 } : { y: "100%" }}
+              transition={reduceMotion ? { duration: 0.1 } : SPRING_SNAPPY}
               className={`fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-xl rounded-t-3xl p-6 pb-9 shadow-2xl ${
                 darkMode
                   ? "bg-[#1A1E26] text-zinc-100"
@@ -613,5 +717,6 @@ export function ImprintDeckClient({
         )}
       </AnimatePresence>
     </div>
+    </MotionConfig>
   );
 }

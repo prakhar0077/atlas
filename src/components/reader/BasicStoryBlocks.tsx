@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { StoryBlock } from "@/types/curriculum";
 import { useReader } from "@/components/reader/ReaderContext";
+import { EASE_OUT, SPRING_SOFT } from "@/lib/motion";
 import { EntityChip, MarginEntityPeek } from "@/components/reader/EntityChip";
 
 export function ChapterAnchorBlock({
@@ -35,7 +36,7 @@ export function ChapterAnchorBlock({
       initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.35, ease: EASE_OUT }}
       className="mx-auto max-w-[680px] pt-10 pb-2 scroll-mt-24"
     >
       {artDirection === "dossier" ? (
@@ -72,7 +73,7 @@ export function ChapterAnchorBlock({
             >
               {block.anchorLabel}
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] opacity-65">
+            <span className="micro-label opacity-65">
               SECTION CHRONICLE
             </span>
           </div>
@@ -220,7 +221,7 @@ export function AvatarQuoteBlock({
       initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.35 }}
+      transition={reduceMotion ? { duration: 0.01 } : SPRING_SOFT}
       className={`mx-auto max-w-[680px] p-5 sm:p-6 ${
         darkInk ? artTheme.pullQuoteDarkClass : artTheme.pullQuoteLightClass
       }`}
@@ -284,7 +285,7 @@ export function CollapsibleTangentBlock({
           <div className="flex items-center gap-2.5 min-w-0">
             <motion.span
               animate={{ rotate: open ? 90 : 0 }}
-              transition={{ duration: reduceMotion ? 0 : 0.18 }}
+              transition={{ duration: reduceMotion ? 0 : 0.18, ease: EASE_OUT }}
               className="shrink-0"
               style={{ color: accentPrimary }}
             >
@@ -317,7 +318,7 @@ export function CollapsibleTangentBlock({
               initial={reduceMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              transition={{ duration: reduceMotion ? 0.08 : 0.24 }}
+              transition={{ duration: reduceMotion ? 0.08 : 0.24, ease: EASE_OUT }}
               className="overflow-hidden"
             >
               <div className="border-t border-current/10 px-4 py-4 space-y-3">
@@ -418,6 +419,11 @@ export function CheckpointQuizBlock({
                   <motion.div
                     initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
+                    transition={
+                      reduceMotion
+                        ? { duration: 0.01 }
+                        : { duration: 0.22, ease: EASE_OUT }
+                    }
                     className={`rounded-xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed border-l-4 ${
                       darkInk ? "bg-white/5 text-zinc-300" : "bg-white/80 text-stone-700"
                     }`}
@@ -466,7 +472,7 @@ export function FurtherReadingBlock({
             <div className="flex items-start justify-between gap-2">
               <div>
                 <span
-                  className="inline-block rounded px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider mb-1"
+                  className="micro-label inline-block rounded px-1.5 py-0.5 font-bold mb-1"
                   style={{
                     backgroundColor: `${accentPrimary}20`,
                     color: accentPrimary,
@@ -514,7 +520,7 @@ export function BookQuoteCardBlock({
       initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.35 }}
+      transition={reduceMotion ? { duration: 0.01 } : SPRING_SOFT}
       className={`relative mx-auto max-w-[720px] p-6 sm:p-8 overflow-hidden ${
         darkInk ? artTheme.pullQuoteDarkClass : artTheme.pullQuoteLightClass
       }`}
@@ -530,7 +536,7 @@ export function BookQuoteCardBlock({
 
       <div className="relative z-10 flex items-center justify-between gap-2 mb-4">
         <span
-          className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full"
+          className="micro-label inline-flex items-center gap-1.5 font-bold px-2.5 py-1 rounded-full"
           style={{ backgroundColor: accentPrimary, color: textOnAccent }}
         >
           <BookOpen className="h-3 w-3" />
@@ -584,7 +590,7 @@ export function StatFlashBlock({
       initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.96 }}
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.32 }}
+      transition={reduceMotion ? { duration: 0.01 } : SPRING_SOFT}
       className={`mx-auto max-w-[720px] px-6 py-6 sm:px-8 sm:py-7 flex flex-col sm:flex-row sm:items-center gap-5 ${
         darkInk ? artTheme.cardDarkClass : artTheme.cardLightClass
       }`}

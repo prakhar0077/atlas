@@ -3,28 +3,39 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  MotionConfig,
+  useScroll,
+  useSpring,
+} from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
   Check,
-  Clock,
   List,
   Moon,
+  MoreHorizontal,
   PauseCircle,
   Sparkles,
   Sun,
+  X,
 } from "lucide-react";
 import { Course, Lesson, Module } from "@/types/curriculum";
-import { getArtDirectionTheme } from "@/config/artDirections";
+import {
+  getAccessibleButtonColors,
+  getArtDirectionTheme,
+} from "@/config/artDirections";
 import { useLearningProgress } from "@/hooks/useLearningProgress";
-import { FormatPill } from "@/components/ui/FormatPill";
+import { EASE_OUT, SPRING_SNAPPY, SPRING_SOFT } from "@/lib/motion";
 import { ReaderProvider } from "@/components/reader/ReaderContext";
 import {
   ChapterAnchorItem,
   ContentsDrawer,
 } from "@/components/reader/ContentsDrawer";
+import { LessonCover } from "@/components/reader/LessonCover";
 import { StoryBlockRenderer } from "@/components/reader/StoryBlockRenderer";
 import { LessonBlueprintView } from "@/components/reader/LessonBlueprintView";
 import { ScrollDeckView } from "@/components/reader/ScrollDeckView";
@@ -50,6 +61,7 @@ export function LessonReaderClient({
   const router = useRouter();
   const {
     progress,
+    hydrated,
     setActiveReadingPosition,
     addTimeLearned,
     toggleLessonComplete,
@@ -65,7 +77,10 @@ export function LessonReaderClient({
   const [darkInk, setDarkInk] = useState<boolean>(artTheme.defaultDark);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [readerMode, setReaderMode] = useState<ReaderMode>("article");
+  const [modeHydrated, setModeHydrated] = useState(false);
   const [contentsOpen, setContentsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showResumedPill, setShowResumedPill] = useState(false);
   const [activeAnchorId, setActiveAnchorId] = useState<string | null>(null);
   const [celebrating, setCelebrating] = useState(false);
   const [scrollJumpBlockId, setScrollJumpBlockId] = useState<string | null>(
@@ -73,12 +88,41 @@ export function LessonReaderClient({
   );
 
   const activeBlockIdRef = useRef<string | null>(null);
+  const activeAnchorIdRef = useRef<string | null>(null);
+  const lastSavedScrollPctRef = useRef<number | null>(null);
+  const hasRestoredArticleRef = useRef(false);
   const pendingArticleScrollIdRef = useRef<string | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  // Sync default light/dark orientation when switching between lessons (e.g. dossier defaults dark)
+  // Sync default light/dark orientation and reset cached scroll tracking when switching lessons
   useEffect(() => {
     setDarkInk(artTheme.defaultDark);
+    setActiveAnchorId(null);
+    activeAnchorIdRef.current = null;
+    lastSavedScrollPctRef.current = null;
+    hasRestoredArticleRef.current = false;
+    setShowResumedPill(false);
+    setMenuOpen(false);
   }, [lesson.id, artTheme.defaultDark]);
+
+  // Close overflow popover on outside click or Escape
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   // Hydrate saved reader mode & OS prefers-reduced-motion
   useEffect(() => {
@@ -94,6 +138,7 @@ export function LessonReaderClient({
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setReduceMotion(true);
     }
+    setModeHydrated(true);
   }, []);
 
   const switchMode = useCallback((nextMode: ReaderMode) => {
@@ -112,8 +157,8 @@ export function LessonReaderClient({
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 260,
-    damping: 32,
+    stiffness: SPRING_SOFT.stiffness,
+    damping: SPRING_SOFT.damping,
   });
 
   const anchors = useMemo<ChapterAnchorItem[]>(() => {
@@ -129,48 +174,106 @@ export function LessonReaderClient({
   const isCompleted = Boolean(progress.lessons[lesson.id]?.completed);
   const isBookmarked = progress.bookmarks.includes(lesson.id);
 
+  // Restore saved Article scroll position once on mount after hydration (incomplete lessons > 5%)
+  useEffect(() => {
+    if (!hydrated || !modeHydrated || hasRestoredArticleRef.current) return;
+    if (readerMode !== "article") {
+      hasRestoredArticleRef.current = true;
+      return;
+    }
+    hasRestoredArticleRef.current = true;
+
+    const saved = progress.lessons[lesson.id];
+    if (!saved || saved.completed || saved.scrollPercent <= 5) return;
+
+    const rafId = requestAnimationFrame(() => {
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight <= 0) return;
+      const top = (saved.scrollPercent / 100) * docHeight;
+      lastSavedScrollPctRef.current = Math.round(saved.scrollPercent);
+      window.scrollTo({ top, behavior: "instant" as ScrollBehavior });
+      setShowResumedPill(true);
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [hydrated, modeHydrated, readerMode, lesson.id, progress.lessons]);
+
   // Track active reading position + visible block + chapter anchor in Article mode
   useEffect(() => {
+    if (!hydrated || !modeHydrated) return;
     setActiveReadingPosition(course.id, module.id, lesson.id);
     if (readerMode !== "article") return;
 
-    const onScroll = () => {
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight > 0) {
-        const pct = (window.scrollY / docHeight) * 100;
-        setActiveReadingPosition(course.id, module.id, lesson.id, pct);
+    let cachedBlockEls = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-block-id]")
+    );
+    let cachedAnchorEls = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-anchor-id]")
+    );
+    let rafId: number | null = null;
+    let persistTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const measure = () => {
+      rafId = null;
+
+      // Lazy fallback in case blocks mounted after the initial effect pass
+      if (cachedBlockEls.length === 0) {
+        cachedBlockEls = Array.from(
+          document.querySelectorAll<HTMLElement>("[data-block-id]")
+        );
+      }
+      if (cachedAnchorEls.length === 0) {
+        cachedAnchorEls = Array.from(
+          document.querySelectorAll<HTMLElement>("[data-anchor-id]")
+        );
       }
 
-      const blockEls =
-        document.querySelectorAll<HTMLElement>("[data-block-id]");
       let activeBlk: string | null = null;
-      blockEls.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= 220) {
+      for (const el of cachedBlockEls) {
+        if (el.getBoundingClientRect().top <= 220) {
           activeBlk = el.dataset.blockId ?? null;
         }
-      });
-      if (activeBlk) {
-        activeBlockIdRef.current = activeBlk;
+      }
+      activeBlockIdRef.current = activeBlk;
+
+      let currentAnchor: string | null = null;
+      for (const el of cachedAnchorEls) {
+        if (el.getBoundingClientRect().top <= 160) {
+          currentAnchor = el.dataset.anchorId ?? null;
+        }
+      }
+      if (currentAnchor !== activeAnchorIdRef.current) {
+        activeAnchorIdRef.current = currentAnchor;
+        setActiveAnchorId(currentAnchor);
       }
 
-      const anchorEls = document.querySelectorAll<HTMLElement>(
-        "[data-anchor-id]"
-      );
-      let current: string | null = null;
-      anchorEls.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= 160) {
-          current = el.dataset.anchorId ?? null;
-        }
-      });
-      if (current) setActiveAnchorId(current);
+      if (persistTimer) clearTimeout(persistTimer);
+      persistTimer = setTimeout(() => {
+        const docHeight =
+          document.documentElement.scrollHeight - window.innerHeight;
+        if (docHeight <= 0) return;
+        const roundedPct = Math.max(
+          0,
+          Math.min(100, Math.round((window.scrollY / docHeight) * 100))
+        );
+        if (roundedPct === lastSavedScrollPctRef.current) return;
+        lastSavedScrollPctRef.current = roundedPct;
+        setActiveReadingPosition(course.id, module.id, lesson.id, roundedPct);
+      }, 250);
+    };
+
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(measure);
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [course.id, module.id, lesson.id, readerMode, setActiveReadingPosition]);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (persistTimer) clearTimeout(persistTimer);
+    };
+  }, [hydrated, modeHydrated, course.id, module.id, lesson.id, readerMode, setActiveReadingPosition]);
 
   // Restore scroll position when returning from Scroll -> Article mode
   useEffect(() => {
@@ -206,6 +309,7 @@ export function LessonReaderClient({
   }, [lesson.id, addTimeLearned]);
 
   const scrollToAnchor = (anchorId: string) => {
+    activeAnchorIdRef.current = anchorId;
     setActiveAnchorId(anchorId);
     if (readerMode === "scroll") {
       setScrollJumpBlockId(anchorId);
@@ -223,9 +327,17 @@ export function LessonReaderClient({
   const handleScrollSlideChange = useCallback(
     (sourceBlockId: string, scrollPct: number) => {
       activeBlockIdRef.current = sourceBlockId;
-      setActiveReadingPosition(course.id, module.id, lesson.id, scrollPct);
+      const roundedPct = Math.max(0, Math.min(100, Math.round(scrollPct)));
+      if (roundedPct !== lastSavedScrollPctRef.current) {
+        lastSavedScrollPctRef.current = roundedPct;
+        setActiveReadingPosition(course.id, module.id, lesson.id, roundedPct);
+      }
       if (anchors.some((a) => a.id === sourceBlockId)) {
+        activeAnchorIdRef.current = sourceBlockId;
         setActiveAnchorId(sourceBlockId);
+      } else if (sourceBlockId === "cover" && activeAnchorIdRef.current !== null) {
+        activeAnchorIdRef.current = null;
+        setActiveAnchorId(null);
       }
     },
     [anchors, course.id, module.id, lesson.id, setActiveReadingPosition]
@@ -257,8 +369,13 @@ export function LessonReaderClient({
   const textOnAccent = darkInk
     ? artTheme.textOnAccentDark
     : artTheme.textOnAccentLight;
+  const ctaColors = useMemo(
+    () => getAccessibleButtonColors(effectiveAccent, textOnAccent),
+    [effectiveAccent, textOnAccent]
+  );
 
   return (
+    <MotionConfig reducedMotion="user">
     <ReaderProvider
       value={{
         darkInk,
@@ -306,133 +423,179 @@ export function LessonReaderClient({
               darkInk ? artTheme.headerDarkClass : artTheme.headerLightClass
             }`}
           >
-            <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
-              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                <Link
-                  href={`/course/${course.id}?module=${module.id}`}
-                  className={`min-h-[44px] inline-flex items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition ${
-                    darkInk
-                      ? "bg-white/10 text-zinc-100 hover:bg-white/15"
-                      : "bg-black/[0.07] text-stone-900 hover:bg-black/[0.12]"
-                  }`}
+            <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 min-w-0">
+              <Link
+                href={`/course/${course.id}?module=${module.id}`}
+                aria-label="Back to Course"
+                className={`min-h-[44px] min-w-0 shrink inline-flex items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition ${
+                  darkInk
+                    ? "bg-white/10 text-zinc-100 hover:bg-white/15"
+                    : "bg-black/[0.07] text-stone-900 hover:bg-black/[0.12]"
+                }`}
+              >
+                <ArrowLeft className="h-4 w-4 shrink-0" />
+                <span className="hidden sm:inline truncate">Back to Course</span>
+                <span className="sm:hidden truncate">Course</span>
+              </Link>
+
+              {/* Segmented Mode Toggle: Article | Scroll */}
+              <div
+                role="group"
+                aria-label="Reading mode"
+                className={`inline-flex shrink-0 items-center rounded-full border p-0.5 ${
+                  darkInk
+                    ? "border-white/15 bg-black/40"
+                    : "border-black/15 bg-white/80"
+                }`}
+              >
+                <button
+                  type="button"
+                  aria-pressed="true"
+                  className="min-h-[36px] rounded-full px-2.5 sm:px-3 text-xs font-bold shadow-sm transition whitespace-nowrap"
+                  style={ctaColors}
                 >
-                  <ArrowLeft className="h-4 w-4 shrink-0" />
-                  <span className="hidden sm:inline">Back to Course</span>
-                  <span className="sm:hidden">Course</span>
-                </Link>
-
-                {/* Segmented Mode Toggle: Article | Scroll */}
-                <div
-                  role="group"
-                  aria-label="Reading mode"
-                  className={`inline-flex items-center rounded-full border p-0.5 ${
-                    darkInk
-                      ? "border-white/15 bg-black/40"
-                      : "border-black/15 bg-white/80"
-                  }`}
+                  Article
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchMode("scroll")}
+                  className="min-h-[36px] rounded-full px-2.5 sm:px-3 text-xs font-semibold opacity-75 hover:opacity-100 transition whitespace-nowrap"
                 >
-                  <button
-                    type="button"
-                    aria-pressed="true"
-                    className="min-h-[36px] rounded-full px-3 text-xs font-bold shadow-sm transition"
-                    style={{
-                      backgroundColor: effectiveAccent,
-                      color: textOnAccent,
-                    }}
-                  >
-                    Article
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => switchMode("scroll")}
-                    className="min-h-[36px] rounded-full px-3 text-xs font-semibold opacity-70 hover:opacity-100 transition"
-                  >
-                    Scroll
-                  </button>
-                </div>
-
-                {anchors.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setContentsOpen(true)}
-                    className={`min-h-[44px] inline-flex items-center gap-1.5 rounded-full border px-3 text-xs font-mono font-bold uppercase tracking-wider transition ${
-                      darkInk
-                        ? "border-white/15 hover:bg-white/5"
-                        : "border-black/15 bg-white/75 hover:bg-white"
-                    }`}
-                  >
-                    <List className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Contents</span>
-                  </button>
-                )}
-
-                <span className="hidden lg:inline-flex font-mono text-[10px] font-bold uppercase tracking-widest opacity-55 ml-1">
-                  {artTheme.badgeText}
-                </span>
+                  Scroll
+                </button>
               </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              {/* Reduce Motion / Pause Animations Toggle */}
-              <button
-                type="button"
-                onClick={() => setReduceMotion((v) => !v)}
-                aria-pressed={reduceMotion}
-                title={
-                  reduceMotion
-                    ? "Animations paused (Reduce Motion on)"
-                    : "Pause animations (Reduce Motion)"
-                }
-                className={`min-h-[44px] inline-flex items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition ${
-                  reduceMotion
-                    ? "border-amber-500 bg-amber-500/15 text-amber-500"
-                    : darkInk
-                    ? "border-white/15 text-zinc-300 hover:bg-white/5"
-                    : "border-black/15 bg-white/75 text-stone-800 hover:bg-white"
-                }`}
-              >
-                <PauseCircle className="h-4 w-4 shrink-0" />
-                <span className="hidden md:inline">
-                  {reduceMotion ? "Motion Off" : "Reduce Motion"}
-                </span>
-              </button>
+              {/* Bookmark + Compact Overflow Menu (Reduce Motion, Paper/Ink, Contents) */}
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => toggleBookmark(lesson.id)}
+                  aria-label={isBookmarked ? "Remove bookmark" : "Bookmark lesson"}
+                  className={`flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border transition ${
+                    isBookmarked
+                      ? darkInk
+                        ? "border-amber-400 bg-amber-500/20 text-amber-300"
+                        : "border-amber-700 bg-amber-500/15 text-amber-800"
+                      : darkInk
+                      ? "border-white/15 bg-white/5 text-zinc-200 hover:bg-white/10"
+                      : "border-black/15 bg-white/80 text-stone-800 hover:bg-white"
+                  }`}
+                >
+                  <Bookmark
+                    className={`h-4 w-4 ${isBookmarked ? "fill-current" : ""}`}
+                  />
+                </button>
 
-              {/* Paper / Dark Ink Toggle */}
-              <button
-                type="button"
-                onClick={() => setDarkInk((v) => !v)}
-                aria-label="Toggle dark ink mode"
-                className={`flex h-11 w-11 items-center justify-center rounded-full border transition ${
-                  darkInk
-                    ? "border-white/15 bg-white/5 text-amber-300"
-                    : "border-black/15 bg-white/75 text-stone-800"
-                }`}
-              >
-                {darkInk ? (
-                  <Sun className="h-4 w-4" />
-                ) : (
-                  <Moon className="h-4 w-4" />
-                )}
-              </button>
+                <div ref={menuRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen((v) => !v)}
+                    aria-haspopup="menu"
+                    aria-expanded={menuOpen}
+                    aria-label="Reader menu"
+                    className={`flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border transition ${
+                      darkInk
+                        ? "border-white/15 bg-white/5 text-zinc-200 hover:bg-white/10"
+                        : "border-black/15 bg-white/80 text-stone-800 hover:bg-white"
+                    }`}
+                  >
+                    <MoreHorizontal className="h-4 w-4" />
+                  </button>
 
-              {/* Bookmark Toggle */}
-              <button
-                type="button"
-                onClick={() => toggleBookmark(lesson.id)}
-                aria-label={isBookmarked ? "Remove bookmark" : "Bookmark lesson"}
-                className={`flex h-11 w-11 items-center justify-center rounded-full border transition ${
-                  isBookmarked
-                    ? "border-amber-500 bg-amber-500/15 text-amber-500"
-                    : darkInk
-                    ? "border-white/15 bg-white/5 text-zinc-300"
-                    : "border-black/15 bg-white/75 text-stone-800"
-                }`}
-              >
-                <Bookmark
-                  className={`h-4 w-4 ${isBookmarked ? "fill-current" : ""}`}
-                />
-              </button>
+                  <AnimatePresence>
+                    {menuOpen && (
+                      <motion.div
+                        role="menu"
+                        initial={reduceMotion ? false : { opacity: 0, y: -6, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={reduceMotion ? undefined : { opacity: 0, y: -4, scale: 0.97 }}
+                        transition={{ duration: 0.16, ease: EASE_OUT }}
+                        className={`absolute right-0 mt-2 w-56 rounded-2xl border p-1.5 shadow-xl backdrop-blur-xl z-40 ${
+                          darkInk
+                            ? "border-white/15 bg-[#16191F]/95 text-zinc-100"
+                            : "border-black/15 bg-white/95 text-stone-900"
+                        }`}
+                      >
+                        {anchors.length > 0 && (
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setMenuOpen(false);
+                              setContentsOpen(true);
+                            }}
+                            className={`flex w-full min-h-[42px] items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                              darkInk ? "hover:bg-white/10" : "hover:bg-black/5"
+                            }`}
+                          >
+                            <span className="inline-flex items-center gap-2">
+                              <List className="h-4 w-4 shrink-0" />
+                              Contents
+                            </span>
+                            <span className="micro-label opacity-60">
+                              {anchors.length}
+                            </span>
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          role="menuitemcheckbox"
+                          aria-checked={darkInk}
+                          onClick={() => setDarkInk((v) => !v)}
+                          className={`flex w-full min-h-[42px] items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                            darkInk ? "hover:bg-white/10" : "hover:bg-black/5"
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            {darkInk ? (
+                              <Sun className="h-4 w-4 shrink-0 text-amber-300" />
+                            ) : (
+                              <Moon className="h-4 w-4 shrink-0" />
+                            )}
+                            {darkInk ? "Switch to Paper" : "Switch to Dark Ink"}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          role="menuitemcheckbox"
+                          aria-checked={reduceMotion}
+                          onClick={() => setReduceMotion((v) => !v)}
+                          className={`flex w-full min-h-[42px] items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                            darkInk ? "hover:bg-white/10" : "hover:bg-black/5"
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            <PauseCircle
+                              className={`h-4 w-4 shrink-0 ${
+                                reduceMotion ? "text-amber-500" : ""
+                              }`}
+                            />
+                            Reduce Motion
+                          </span>
+                          <span
+                            className={`micro-label rounded-full px-1.5 py-0.5 font-bold ${
+                              reduceMotion
+                                ? darkInk
+                                  ? "bg-amber-500/20 text-amber-300"
+                                  : "bg-amber-500/20 text-amber-800"
+                                : "bg-current/10 opacity-60"
+                            }`}
+                          >
+                            {reduceMotion ? "On" : "Off"}
+                          </span>
+                        </button>
+
+                        <div className="micro-label mt-1 border-t border-current/10 px-3 py-1.5 font-bold opacity-50 truncate">
+                          {artTheme.badgeText}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
             </div>
-          </div>
 
           {/* Sleek Reading-Progress Bar Along Edge */}
           <div className="h-[3px] w-full bg-current/10 overflow-hidden">
@@ -446,224 +609,59 @@ export function LessonReaderClient({
           </div>
         </header>
 
+        {/* One-time dismissible Resume Pill */}
+        <AnimatePresence>
+          {showResumedPill && (
+            <motion.div
+              initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={SPRING_SNAPPY}
+              className="fixed left-1/2 top-20 z-30 -translate-x-1/2"
+            >
+              <div
+                className={`inline-flex items-center gap-1 rounded-full border pl-3 pr-1.5 py-1 text-[11px] font-semibold shadow-md backdrop-blur-md whitespace-nowrap ${
+                  darkInk
+                    ? "border-white/15 bg-[#16191F]/95 text-zinc-100"
+                    : "border-black/15 bg-white/95 text-stone-900"
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowResumedPill(false);
+                    window.scrollTo({
+                      top: 0,
+                      behavior: reduceMotion ? "auto" : "smooth",
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 min-h-[28px] hover:underline"
+                >
+                  <span>Resumed where you left off</span>
+                  <span style={{ color: effectiveAccent }}>· Top</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowResumedPill(false)}
+                  aria-label="Dismiss resumed notice"
+                  className="flex h-6 w-6 items-center justify-center rounded-full opacity-60 hover:opacity-100 transition"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Story Canvas */}
         <article className="pb-24">
-          {/* Art-Direction-Aware Hero Header */}
-          {artDirection === "datalab" ? (
-            /* Full-Bleed Jet-Black Swiss Data Banner */
-            <header
-              className="w-full bg-[#09090B] text-[#FAFAFA] px-4 sm:px-8 pt-12 pb-14 sm:pt-16 sm:pb-20 mb-12 border-b-4"
-              style={{ borderBottomColor: effectiveAccent }}
-            >
-              <div className="mx-auto max-w-[820px]">
-                <div className="flex flex-wrap items-center gap-3 mb-5">
-                  <span
-                    className="px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-widest"
-                    style={{
-                      backgroundColor: effectiveAccent,
-                      color: textOnAccent,
-                    }}
-                  >
-                    {course.shortTitle} • {module.era}
-                  </span>
-                  <span
-                    className="px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-widest border"
-                    style={{
-                      borderColor: effectiveSecondary,
-                      color: effectiveSecondary,
-                    }}
-                  >
-                    DATA ESSAY • {lesson.estimatedMinutes} MIN
-                  </span>
-                </div>
-
-                <h1 className="font-grotesk text-4xl sm:text-6xl font-bold tracking-tight leading-[1.04]">
-                  {lesson.title}
-                </h1>
-
-                <p className="mt-5 font-serif text-lg sm:text-2xl text-zinc-300 leading-relaxed max-w-[660px]">
-                  {lesson.subtitle}
-                </p>
-
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {lesson.formats.map((fmt) => (
-                    <FormatPill key={fmt} format={fmt} />
-                  ))}
-                </div>
-              </div>
-            </header>
-          ) : artDirection === "zine" ? (
-            /* Full-Bleed Deep Forest Green Pop-Magazine Cover */
-            <header className="w-full min-h-[46vh] bg-[#14532D] text-[#FFFBEB] px-4 sm:px-8 pt-12 pb-14 sm:pt-16 sm:pb-20 mb-12 flex items-end border-b-8 border-[#EA580C]">
-              <div className="mx-auto w-full max-w-[820px]">
-                <div className="flex flex-wrap items-center gap-3 mb-5">
-                  <span className="rounded-full bg-[#EA580C] text-white px-3.5 py-1 font-mono text-xs font-bold uppercase tracking-widest">
-                    ISSUE // {lesson.era ?? module.era}
-                  </span>
-                  <span className="font-mono text-xs uppercase tracking-widest text-[#BBF7D0]">
-                    {course.shortTitle} • {lesson.estimatedMinutes} MIN READ
-                  </span>
-                </div>
-                <h1 className="font-broadsheet text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05]">
-                  {lesson.title}
-                </h1>
-                <p className="mt-4 font-serif italic text-lg sm:text-2xl text-[#FEF3C7] leading-relaxed max-w-[660px]">
-                  {lesson.subtitle}
-                </p>
-                <div className="mt-6 flex flex-wrap gap-1.5">
-                  {lesson.formats.map((fmt) => (
-                    <FormatPill key={fmt} format={fmt} />
-                  ))}
-                </div>
-              </div>
-            </header>
-          ) : (
-            <div className="px-4 sm:px-8 pt-8 sm:pt-12">
-              {artDirection === "broadsheet" ? (
-                <header className="mx-auto max-w-[760px] mb-12 text-center">
-                  <div className="border-t-4 border-b border-current py-2.5 mb-6 grid grid-cols-1 sm:grid-cols-3 items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em]">
-                    <span className="sm:text-left">THE ATLAS CHRONICLE</span>
-                    <span>
-                      {course.shortTitle} • {lesson.era ?? module.era}
-                    </span>
-                    <span className="sm:text-right">
-                      {lesson.estimatedMinutes} MIN EDITION
-                    </span>
-                  </div>
-                  <h1 className="font-broadsheet text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05]">
-                    {lesson.title}
-                  </h1>
-                  <p className="mt-4 font-serif italic text-lg sm:text-xl leading-relaxed opacity-85 max-w-[640px] mx-auto">
-                    {lesson.subtitle}
-                  </p>
-                  <div className="mt-6 flex flex-wrap justify-center gap-2 border-y border-current/35 py-3">
-                    {lesson.formats.map((fmt) => (
-                      <FormatPill key={fmt} format={fmt} />
-                    ))}
-                  </div>
-                </header>
-              ) : artDirection === "dossier" ? (
-                <header
-                  className={`relative mx-auto max-w-[740px] mb-12 border-2 p-6 sm:p-8 ${
-                    darkInk
-                      ? "border-stone-600 bg-[#1A1F1D]"
-                      : "border-zinc-900 bg-[#F4EFE2]"
-                  }`}
-                >
-                  {/* Corner Brackets */}
-                  <span
-                    aria-hidden="true"
-                    className="absolute -top-1 -left-1 h-4 w-4 border-t-4 border-l-4"
-                    style={{ borderColor: effectiveAccent }}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="absolute -bottom-1 -right-1 h-4 w-4 border-b-4 border-r-4"
-                    style={{ borderColor: effectiveAccent }}
-                  />
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b border-current/20">
-                    <span
-                      className="inline-flex items-center gap-1.5 border-2 px-3 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.2em]"
-                      style={{
-                        borderColor: effectiveAccent,
-                        color: effectiveAccent,
-                      }}
-                    >
-                      DECLASSIFIED // ARCHIVE {lesson.era ?? module.era}
-                    </span>
-                    <span
-                      className="font-mono text-xs font-bold"
-                      style={{ color: effectiveSecondary }}
-                    >
-                      DURATION: {lesson.estimatedMinutes}M
-                    </span>
-                  </div>
-                  <h1 className="font-mono text-2xl sm:text-4xl font-bold tracking-tight leading-[1.12] uppercase">
-                    {lesson.title}
-                  </h1>
-                  <p className="mt-3 font-serif text-base sm:text-lg leading-relaxed opacity-85">
-                    {lesson.subtitle}
-                  </p>
-                  <div className="mt-5 flex flex-wrap gap-1.5">
-                    {lesson.formats.map((fmt) => (
-                      <FormatPill key={fmt} format={fmt} />
-                    ))}
-                  </div>
-                </header>
-              ) : artDirection === "sketchbook" ? (
-                <header className="mx-auto max-w-[680px] mb-12 text-left">
-                  <div
-                    className="inline-flex items-center gap-2 border-2 border-slate-900 bg-[#FEF08A] text-[#0F172A] px-3.5 py-1 font-mono text-xs font-bold mb-5 -rotate-1 shadow-[2px_2px_0px_#0F172A]"
-                  >
-                    <span>✎ {course.shortTitle}</span>
-                    <span>•</span>
-                    <span>{lesson.era ?? module.era}</span>
-                  </div>
-                  <h1 className="font-grotesk text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08]">
-                    {lesson.title}
-                  </h1>
-                  <p className="mt-4 font-sans text-lg sm:text-xl leading-relaxed opacity-80">
-                    {lesson.subtitle}
-                  </p>
-                  <div className="mt-5 flex flex-wrap items-center gap-2">
-                    <span
-                      className="inline-flex items-center gap-1 font-mono text-xs font-bold px-2 py-0.5 rounded border border-current/20"
-                      style={{ color: effectiveAccent }}
-                    >
-                      <Clock className="h-3.5 w-3.5" />
-                      {lesson.estimatedMinutes}m read
-                    </span>
-                    {lesson.formats.map((fmt) => (
-                      <FormatPill key={fmt} format={fmt} />
-                    ))}
-                  </div>
-                </header>
-              ) : (
-                /* Blueprint Architectural Studio Header */
-                <header
-                  className={`mx-auto max-w-[740px] mb-12 border p-6 sm:p-8 rounded-lg ${
-                    darkInk
-                      ? "border-sky-400/40 bg-[#0B1D36]"
-                      : "border-blue-700/40 bg-white/90"
-                  }`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] font-bold uppercase tracking-widest mb-3">
-                    <span
-                      className="px-2 py-0.5 border"
-                      style={{
-                        borderColor: effectiveAccent,
-                        color: effectiveAccent,
-                      }}
-                    >
-                      SPEC // {lesson.id.toUpperCase()}
-                    </span>
-                    <span
-                      className="font-mono"
-                      style={{ color: effectiveSecondary }}
-                    >
-                      {course.shortTitle} • {lesson.era ?? module.era}
-                    </span>
-                  </div>
-                  <h1 className="font-grotesk text-3xl sm:text-5xl font-bold tracking-tight leading-[1.08]">
-                    {lesson.title}
-                  </h1>
-                  <p className="mt-3 font-sans text-lg leading-relaxed opacity-80">
-                    {lesson.subtitle}
-                  </p>
-                  <div className="mt-5 pt-3 border-t border-current/15 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap gap-1.5">
-                      {lesson.formats.map((fmt) => (
-                        <FormatPill key={fmt} format={fmt} />
-                      ))}
-                    </div>
-                    <span className="font-mono text-xs opacity-70">
-                      EST: {lesson.estimatedMinutes} MIN
-                    </span>
-                  </div>
-                </header>
-              )}
-            </div>
-          )}
+          {/* Shared Art-Direction Cover */}
+          <LessonCover
+            variant="article"
+            course={course}
+            module={module}
+            lesson={lesson}
+          />
 
           {/* Main Content Lane */}
           <div className="px-4 sm:px-8">
@@ -707,8 +705,8 @@ export function LessonReaderClient({
                 type="button"
                 onClick={handleCompleteAndContinue}
                 whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-                style={{ backgroundColor: "#F05A37", color: "#FFFFFF" }}
-                className="relative min-h-[52px] inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold shadow-xl shadow-orange-600/25 hover:brightness-105 transition overflow-hidden"
+                style={ctaColors}
+                className="relative min-h-[52px] inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold shadow-lg hover:brightness-105 transition overflow-hidden"
               >
                 <AnimatePresence>
                   {celebrating && !reduceMotion && (
@@ -756,5 +754,6 @@ export function LessonReaderClient({
         onSelectAnchor={scrollToAnchor}
       />
     </ReaderProvider>
+    </MotionConfig>
   );
 }

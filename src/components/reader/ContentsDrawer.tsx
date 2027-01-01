@@ -1,8 +1,10 @@
 "use client";
 
+import { useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Compass, X } from "lucide-react";
 import { useReader } from "@/components/reader/ReaderContext";
+import { useOverlayDismiss } from "@/hooks/useOverlayDismiss";
 
 export interface ChapterAnchorItem {
   id: string;
@@ -27,8 +29,11 @@ export function ContentsDrawer({
   activeAnchorId,
   onSelectAnchor,
 }: ContentsDrawerProps) {
+  const drawerRef = useRef<HTMLElement>(null);
   const { darkInk, reduceMotion, accentPrimary, textOnAccent, artTheme } =
     useReader();
+
+  useOverlayDismiss(open, onClose, { containerRef: drawerRef });
 
   return (
     <AnimatePresence>
@@ -42,6 +47,11 @@ export function ContentsDrawer({
           className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-start"
         >
           <motion.aside
+            ref={drawerRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Lesson contents"
             initial={reduceMotion ? { opacity: 0 } : { x: "-100%" }}
             animate={{ x: 0, opacity: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { x: "-100%" }}

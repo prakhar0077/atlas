@@ -33,6 +33,15 @@ body {
   scrollbar-width: none;
 }
 
+/* Minimum readable floor (11px) for uppercase mono micro-labels on mobile */
+.micro-label {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 /* Editorial drop cap for reading view */
 .editorial-dropcap::first-letter {
   float: left;

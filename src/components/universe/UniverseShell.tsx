@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, User } from "lucide-react";
 import { BRAND_CONFIG } from "@/config/brand";
 import { useLearningProgress } from "@/hooks/useLearningProgress";
@@ -38,6 +38,18 @@ export function UniverseShell() {
     course: Course;
     mod: Module;
   } | null>(null);
+
+  // Global Cmd+K / Ctrl+K shortcut to open or toggle SearchModal anywhere on Home
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const totalActiveLessons = useMemo(
     () =>
@@ -97,14 +109,20 @@ export function UniverseShell() {
             </span>
           </button>
 
-          {/* Search Button */}
+          {/* Search Button with desktop Cmd+K hint chip */}
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            aria-label="Search curriculum"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-obsidian-border bg-obsidian-surface/90 text-zinc-200 backdrop-blur-md hover:border-white/20 hover:bg-obsidian-elevated transition active:scale-95"
+            aria-label="Search curriculum (Command K)"
+            className="flex h-10 w-10 sm:w-auto sm:px-3.5 items-center justify-center sm:gap-2 rounded-full border border-obsidian-border bg-obsidian-surface/90 text-zinc-200 backdrop-blur-md hover:border-white/20 hover:bg-obsidian-elevated transition active:scale-95"
           >
-            <Search className="h-4 w-4" />
+            <Search className="h-4 w-4 shrink-0" />
+            <span className="hidden sm:inline text-xs font-medium text-zinc-300">
+              Search
+            </span>
+            <kbd className="hidden sm:inline-flex items-center rounded border border-white/15 bg-white/5 px-1.5 py-0.5 font-mono text-[11px] font-medium leading-none text-zinc-400">
+              ⌘K
+            </kbd>
           </button>
 
           {/* Settings / Profile Pill */}

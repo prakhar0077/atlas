@@ -6,26 +6,26 @@ import { motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUp,
   Award,
   Bookmark,
   BookOpen,
   Check,
   ChevronDown,
   ChevronUp,
-  Clock,
   FileText,
   List,
   Moon,
+  MoreHorizontal,
   PauseCircle,
   Sparkles,
   Sun,
 } from "lucide-react";
 import { Course, Lesson, Module } from "@/types/curriculum";
+import { getAccessibleButtonColors } from "@/config/artDirections";
 import { buildScrollSlides, ScrollSlide } from "@/utils/scrollChunker";
 import { useReader } from "@/components/reader/ReaderContext";
 import { SingleStoryBlock } from "@/components/reader/StoryBlockRenderer";
-import { FormatPill } from "@/components/ui/FormatPill";
+import { LessonCover } from "@/components/reader/LessonCover";
 import { LessonBlueprintView } from "@/components/reader/LessonBlueprintView";
 
 interface ScrollDeckViewProps {
@@ -75,7 +75,6 @@ export function ScrollDeckView({
     artTheme,
     artDirection,
     accentPrimary,
-    accentSecondary,
     textOnAccent,
   } = useReader();
 
@@ -85,8 +84,37 @@ export function ScrollDeckView({
   );
 
   const deckRef = useRef<HTMLDivElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const visibleHeightsRef = useRef<Map<number, number>>(new Map());
   const [activeIdx, setActiveIdx] = useState(0);
   const [bookmarkPop, setBookmarkPop] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const ctaColors = useMemo(
+    () => getAccessibleButtonColors(accentPrimary, textOnAccent),
+    [accentPrimary, textOnAccent]
+  );
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (
+        mobileMenuRef.current &&
+        !mobileMenuRef.current.contains(e.target as Node)
+      ) {
+        setMobileMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   const scrollToSlideIndex = useCallback(
     (idx: number, instant = false) => {
@@ -101,7 +129,6 @@ export function ScrollDeckView({
           behavior: instant || reduceMotion ? "auto" : "smooth",
           block: "start",
         });
-        setActiveIdx(clamped);
       }
     },
     [slides.length, reduceMotion]
@@ -132,10 +159,12 @@ export function ScrollDeckView({
     onJumpConsumed();
   }, [jumpToBlockId, slides, scrollToSlideIndex, onJumpConsumed]);
 
-  // Track currently visible slide via IntersectionObserver
+  // Track currently visible slide via IntersectionObserver (handles tall slides > 100dvh reliably)
   useEffect(() => {
     const container = deckRef.current;
     if (!container) return;
+    const heightsMap = visibleHeightsRef.current;
+    heightsMap.clear();
 
     const slideEls = Array.from(
       container.querySelectorAll<HTMLElement>("[data-slide-idx]")
@@ -144,27 +173,45 @@ export function ScrollDeckView({
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
-            const idx = Number(
-              (entry.target as HTMLElement).dataset.slideIdx ?? 0
-            );
-            setActiveIdx(idx);
-            const slide = slides[idx];
-            if (slide) {
-              const pct =
-                slides.length > 1
-                  ? Math.round((idx / (slides.length - 1)) * 100)
-                  : 100;
-              onActiveSlideChange(slide.sourceBlockId, pct);
-            }
+          const idx = Number(
+            (entry.target as HTMLElement).dataset.slideIdx ?? 0
+          );
+          if (entry.isIntersecting) {
+            heightsMap.set(idx, entry.intersectionRect.height);
+          } else {
+            heightsMap.delete(idx);
+          }
+        }
+
+        let bestIdx: number | null = null;
+        let bestHeight = 0;
+        heightsMap.forEach((h, idx) => {
+          if (h > bestHeight) {
+            bestHeight = h;
+            bestIdx = idx;
+          }
+        });
+
+        if (bestIdx !== null) {
+          setActiveIdx((prev) => (prev === bestIdx ? prev : bestIdx!));
+          const slide = slides[bestIdx];
+          if (slide) {
+            const pct =
+              slides.length > 1
+                ? Math.round((bestIdx / (slides.length - 1)) * 100)
+                : 100;
+            onActiveSlideChange(slide.sourceBlockId, pct);
           }
         }
       },
-      { root: container, threshold: [0.55] }
+      { root: container, threshold: [0, 0.15, 0.35, 0.55, 0.75] }
     );
 
     slideEls.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      heightsMap.clear();
+    };
   }, [slides, onActiveSlideChange]);
 
   // Keyboard navigation (ArrowDown / ArrowUp / Space)
@@ -242,25 +289,26 @@ export function ScrollDeckView({
         </div>
 
         {/* Top Control Row */}
-        <div className="mx-auto max-w-4xl flex items-center justify-between gap-2">
-          <div className="pointer-events-auto flex items-center gap-1.5">
+        <div className="mx-auto max-w-4xl flex items-center justify-between gap-2 min-w-0">
+          <div className="pointer-events-auto flex items-center gap-1.5 min-w-0">
             <Link
               href={`/course/${course.id}?module=${module.id}`}
-              className={`min-h-[44px] inline-flex items-center gap-1.5 rounded-full px-3 text-xs font-semibold backdrop-blur-md transition ${
+              aria-label="Back to Course"
+              className={`min-h-[44px] min-w-0 inline-flex items-center gap-1.5 rounded-full px-3 text-xs font-semibold backdrop-blur-md transition ${
                 darkInk
                   ? "bg-black/45 text-zinc-100 border border-white/15 hover:bg-black/65"
                   : "bg-white/80 text-stone-900 border border-black/15 hover:bg-white"
               }`}
             >
               <ArrowLeft className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">Course</span>
+              <span className="hidden sm:inline truncate">Course</span>
             </Link>
 
             {/* Segmented Mode Toggle: Article | Scroll */}
             <div
               role="group"
               aria-label="Reading mode"
-              className={`inline-flex items-center rounded-full border p-0.5 backdrop-blur-md ${
+              className={`inline-flex shrink-0 items-center rounded-full border p-0.5 backdrop-blur-md ${
                 darkInk
                   ? "border-white/15 bg-black/50"
                   : "border-black/15 bg-white/85"
@@ -269,28 +317,25 @@ export function ScrollDeckView({
               <button
                 type="button"
                 onClick={onSwitchToArticle}
-                className="min-h-[36px] rounded-full px-3 text-xs font-semibold opacity-70 hover:opacity-100 transition"
+                className="min-h-[36px] rounded-full px-2.5 sm:px-3 text-xs font-semibold opacity-75 hover:opacity-100 transition whitespace-nowrap"
               >
                 Article
               </button>
               <button
                 type="button"
                 aria-pressed="true"
-                className="min-h-[36px] rounded-full px-3 text-xs font-bold shadow-sm transition"
-                style={{
-                  backgroundColor: accentPrimary,
-                  color: textOnAccent,
-                }}
+                className="min-h-[36px] rounded-full px-2.5 sm:px-3 text-xs font-bold shadow-sm transition whitespace-nowrap"
+                style={ctaColors}
               >
                 Scroll
               </button>
             </div>
           </div>
 
-          <div className="pointer-events-auto flex items-center gap-1.5">
+          <div className="pointer-events-auto flex items-center gap-1.5 shrink-0">
             {/* Counter Pill */}
             <span
-              className={`rounded-full border px-2.5 py-1 font-mono text-[11px] font-bold backdrop-blur-md ${
+              className={`rounded-full border px-2.5 py-1 font-mono text-[11px] font-bold backdrop-blur-md whitespace-nowrap ${
                 darkInk
                   ? "border-white/15 bg-black/45 text-zinc-200"
                   : "border-black/15 bg-white/85 text-stone-800"
@@ -299,14 +344,17 @@ export function ScrollDeckView({
               {activeIdx + 1} / {slides.length}
             </span>
 
+            {/* Desktop/iPad Direct Controls */}
             <button
               type="button"
               onClick={onToggleReduceMotion}
               aria-pressed={reduceMotion}
               aria-label="Toggle reduce motion"
-              className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition ${
+              className={`hidden sm:flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition ${
                 reduceMotion
-                  ? "border-amber-500 bg-amber-500/20 text-amber-500"
+                  ? darkInk
+                    ? "border-amber-400 bg-amber-500/20 text-amber-300"
+                    : "border-amber-700 bg-amber-500/15 text-amber-800"
                   : darkInk
                   ? "border-white/15 bg-black/45 text-zinc-200"
                   : "border-black/15 bg-white/85 text-stone-800"
@@ -319,7 +367,7 @@ export function ScrollDeckView({
               type="button"
               onClick={onToggleDarkInk}
               aria-label="Toggle dark ink"
-              className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition ${
+              className={`hidden sm:flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition ${
                 darkInk
                   ? "border-white/15 bg-black/45 text-amber-300"
                   : "border-black/15 bg-white/85 text-stone-800"
@@ -331,12 +379,117 @@ export function ScrollDeckView({
                 <Moon className="h-4 w-4" />
               )}
             </button>
+
+            {/* Mobile Compact Actions Menu (no overlapping side rail on 360px) */}
+            <div ref={mobileMenuRef} className="relative sm:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                aria-haspopup="menu"
+                aria-expanded={mobileMenuOpen}
+                aria-label="Reader options"
+                className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition ${
+                  darkInk
+                    ? "border-white/15 bg-black/45 text-zinc-200"
+                    : "border-black/15 bg-white/85 text-stone-800"
+                }`}
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </button>
+
+              {mobileMenuOpen && (
+                <div
+                  role="menu"
+                  className={`absolute right-0 mt-2 w-52 rounded-2xl border p-1.5 shadow-xl backdrop-blur-xl z-40 ${
+                    darkInk
+                      ? "border-white/15 bg-[#16191F]/95 text-zinc-100"
+                      : "border-black/15 bg-white/95 text-stone-900"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={isBookmarked}
+                    onClick={() => {
+                      handleBookmarkClick();
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`flex w-full min-h-[42px] items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                      darkInk ? "hover:bg-white/10" : "hover:bg-black/5"
+                    }`}
+                  >
+                    <Bookmark
+                      className={`h-4 w-4 shrink-0 ${
+                        isBookmarked ? "fill-current text-amber-500" : ""
+                      }`}
+                    />
+                    {isBookmarked ? "Remove Bookmark" : "Bookmark Lesson"}
+                  </button>
+
+                  {hasAnchors && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        onOpenContents();
+                      }}
+                      className={`flex w-full min-h-[42px] items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                        darkInk ? "hover:bg-white/10" : "hover:bg-black/5"
+                      }`}
+                    >
+                      <List className="h-4 w-4 shrink-0" />
+                      Contents
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={darkInk}
+                    onClick={onToggleDarkInk}
+                    className={`flex w-full min-h-[42px] items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                      darkInk ? "hover:bg-white/10" : "hover:bg-black/5"
+                    }`}
+                  >
+                    {darkInk ? (
+                      <Sun className="h-4 w-4 shrink-0 text-amber-300" />
+                    ) : (
+                      <Moon className="h-4 w-4 shrink-0" />
+                    )}
+                    {darkInk ? "Switch to Paper" : "Switch to Dark Ink"}
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitemcheckbox"
+                    aria-checked={reduceMotion}
+                    onClick={onToggleReduceMotion}
+                    className={`flex w-full min-h-[42px] items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                      darkInk ? "hover:bg-white/10" : "hover:bg-black/5"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <PauseCircle
+                        className={`h-4 w-4 shrink-0 ${
+                          reduceMotion ? "text-amber-500" : ""
+                        }`}
+                      />
+                      Reduce Motion
+                    </span>
+                    <span className="micro-label opacity-65">
+                      {reduceMotion ? "On" : "Off"}
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Floating Right-Side Micro-Actions */}
-      <aside className="pointer-events-none fixed right-3 sm:right-5 bottom-6 sm:top-1/2 sm:-translate-y-1/2 sm:bottom-auto z-30 flex flex-col items-center gap-2">
+      {/* Floating Right-Side Micro-Actions (tablet/desktop only — consolidated into header menu on mobile) */}
+      <aside className="pointer-events-none hidden sm:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-2">
         <motion.button
           type="button"
           onClick={handleBookmarkClick}
@@ -356,9 +509,9 @@ export function ScrollDeckView({
           style={
             isBookmarked
               ? {
-                  backgroundColor: accentPrimary,
-                  borderColor: accentPrimary,
-                  color: textOnAccent,
+                  backgroundColor: ctaColors.backgroundColor,
+                  borderColor: ctaColors.backgroundColor,
+                  color: ctaColors.color,
                 }
               : undefined
           }
@@ -382,21 +535,7 @@ export function ScrollDeckView({
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={onSwitchToArticle}
-          aria-label="Switch to Article mode"
-          title="Switch to Article"
-          className={`pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md shadow-lg transition ${
-            darkInk
-              ? "border-white/15 bg-black/55 text-zinc-100 hover:bg-black/75"
-              : "border-black/15 bg-white/90 text-stone-800 hover:bg-white"
-          }`}
-        >
-          <FileText className="h-4 w-4" />
-        </button>
-
-        <div className="hidden sm:flex flex-col gap-1.5 pt-2">
+        <div className="flex flex-col gap-1.5 pt-2">
           <button
             type="button"
             disabled={activeIdx === 0}
@@ -426,13 +565,24 @@ export function ScrollDeckView({
         </div>
       </aside>
 
-      {/* Full-Screen Vertical Snap-Scroll Container */}
+      {/* Single Scroll Authority Vertical Snap Container (proximity lets tall slides scroll naturally without trapping) */}
       <div
         ref={deckRef}
-        className="h-[100dvh] w-full overflow-y-auto snap-y snap-mandatory overscroll-y-contain no-scrollbar"
+        className="h-[100dvh] w-full overflow-y-auto snap-y snap-proximity overscroll-y-contain no-scrollbar"
       >
         {slides.map((slide, idx) => {
-          /* Slide 1: Cover — Box-Free Immersive Open Canvas */
+          const isActiveSlide = activeIdx === idx;
+          const slideMotionProps = reduceMotion
+            ? { initial: false as const, animate: { opacity: 1, y: 0 } }
+            : {
+                initial: { opacity: 0, y: 12 },
+                animate: isActiveSlide
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0.3, y: 12 },
+                transition: { type: "spring" as const, stiffness: 260, damping: 30 },
+              };
+
+          /* Slide 1: Cover — Shared Art-Direction LessonCover */
           if (slide.kind === "cover") {
             const coverBgClass =
               artDirection === "datalab"
@@ -445,98 +595,21 @@ export function ScrollDeckView({
               <section
                 key={slide.id}
                 data-slide-idx={idx}
-                className={`relative h-[100dvh] w-full snap-start snap-always flex flex-col items-center justify-center px-6 sm:px-12 py-20 ${coverBgClass}`}
+                className={`relative min-h-[100dvh] w-full snap-start flex flex-col items-center justify-center px-5 sm:px-12 py-24 ${coverBgClass}`}
               >
-                <div className="relative w-full max-w-[680px]">
-                  {artDirection === "broadsheet" && (
-                    <div className="border-t-4 border-b border-current py-2 mb-6 grid grid-cols-3 items-center font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest">
-                      <span className="text-left">ATLAS CHRONICLE</span>
-                      <span className="text-center">{slide.era}</span>
-                      <span className="text-right">
-                        {slide.estimatedMinutes}M • {slides.length} CARDS
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-                    {artDirection === "sketchbook" ? (
-                      <span className="inline-flex items-center gap-2 border-2 border-slate-900 bg-[#FEF08A] text-[#0F172A] px-3 py-1 font-mono text-xs font-bold -rotate-1 shadow-[2px_2px_0px_#0F172A]">
-                        ✎ {slide.courseTitle} • {slide.era}
-                      </span>
-                    ) : artDirection === "dossier" ? (
-                      <span
-                        className="border-2 px-3 py-0.5 font-mono text-xs font-bold uppercase tracking-widest"
-                        style={{
-                          borderColor: accentPrimary,
-                          color: accentPrimary,
-                        }}
-                      >
-                        DECLASSIFIED // {slide.era}
-                      </span>
-                    ) : artDirection === "broadsheet" ? null : (
-                      <span
-                        className="rounded-full px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider"
-                        style={{
-                          backgroundColor: accentPrimary,
-                          color: textOnAccent,
-                        }}
-                      >
-                        {slide.courseTitle} • {slide.era}
-                      </span>
-                    )}
-
-                    {artDirection !== "broadsheet" && (
-                      <span
-                        className="inline-flex items-center gap-1 font-mono text-xs font-semibold"
-                        style={
-                          artDirection === "dossier" ||
-                          artDirection === "datalab"
-                            ? { color: accentSecondary }
-                            : { opacity: 0.7 }
-                        }
-                      >
-                        <Clock className="h-3.5 w-3.5" />
-                        {slide.estimatedMinutes}m • {slides.length} cards
-                      </span>
-                    )}
-                  </div>
-
-                  <h1
-                    className={`text-3xl sm:text-5xl leading-[1.08] ${artTheme.headlineClass}`}
-                  >
-                    {slide.title}
-                  </h1>
-
-                  <p
-                    className={`mt-4 ${artTheme.bodyProseClass} text-lg sm:text-xl leading-relaxed opacity-85`}
-                  >
-                    {slide.subtitle}
-                  </p>
-
-                  <div className="mt-5 flex flex-wrap gap-1.5">
-                    {slide.formats.map((fmt) => (
-                      <FormatPill key={fmt} format={fmt} />
-                    ))}
-                  </div>
-
-                  <div className="mt-8 pt-4 border-t border-current/20 flex items-center justify-between">
-                    <span className="font-mono text-[11px] uppercase tracking-widest opacity-65">
-                      {artTheme.badgeText}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => scrollToSlideIndex(1)}
-                      className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider transition active:scale-95"
-                      style={{
-                        backgroundColor: accentPrimary,
-                        color: textOnAccent,
-                      }}
-                    >
-                      <span>Swipe up to begin</span>
-                      <ArrowUp className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
+                <motion.div
+                  {...slideMotionProps}
+                  className="relative w-full max-w-[680px]"
+                >
+                  <LessonCover
+                    variant="scroll"
+                    course={course}
+                    module={module}
+                    lesson={lesson}
+                    slideCount={slides.length}
+                    onBeginScroll={() => scrollToSlideIndex(1)}
+                  />
+                </motion.div>
               </section>
             );
           }
@@ -547,16 +620,16 @@ export function ScrollDeckView({
               <section
                 key={slide.id}
                 data-slide-idx={idx}
-                className="relative h-[100dvh] w-full snap-start snap-always flex flex-col items-center justify-center px-4 sm:px-10 py-20"
+                className="relative min-h-[100dvh] w-full snap-start flex flex-col items-center justify-center px-4 sm:px-12 py-24"
               >
-                <div className="w-full max-w-[740px] max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain pr-1 space-y-5">
+                <motion.div
+                  {...slideMotionProps}
+                  className="w-full max-w-[740px] space-y-6"
+                >
                   <div className="text-center">
                     <div
                       className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full"
-                      style={{
-                        backgroundColor: accentPrimary,
-                        color: textOnAccent,
-                      }}
+                      style={ctaColors}
                     >
                       <Award className="h-7 w-7" />
                     </div>
@@ -590,11 +663,8 @@ export function ScrollDeckView({
                       <button
                         type="button"
                         onClick={onCompleteAndContinue}
-                        style={{
-                          backgroundColor: "#F05A37",
-                          color: "#FFFFFF",
-                        }}
-                        className="min-h-[52px] inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold shadow-xl shadow-orange-600/25 hover:brightness-105 transition active:scale-[0.98]"
+                        style={ctaColors}
+                        className="min-h-[52px] inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-bold shadow-lg hover:brightness-105 transition active:scale-[0.98]"
                       >
                         {celebrating ? (
                           <>
@@ -640,7 +710,7 @@ export function ScrollDeckView({
                             <div className="text-xs font-bold leading-snug">
                               {item.title}
                             </div>
-                            <div className="font-mono text-[10px] opacity-65 mt-0.5">
+                            <div className="micro-label opacity-65 mt-0.5">
                               {item.authorOrOutlet}
                             </div>
                             <p className="mt-1.5 text-xs opacity-80 line-clamp-3">
@@ -651,7 +721,7 @@ export function ScrollDeckView({
                       </div>
                     </div>
                   )}
-                </div>
+                </motion.div>
               </section>
             );
           }
@@ -662,11 +732,14 @@ export function ScrollDeckView({
               <section
                 key={slide.id}
                 data-slide-idx={idx}
-                className="relative h-[100dvh] w-full snap-start snap-always flex flex-col items-center justify-center px-4 sm:px-10 py-20"
+                className="relative min-h-[100dvh] w-full snap-start flex flex-col items-center justify-center px-4 sm:px-12 py-24"
               >
-                <div className="w-full max-w-[740px] max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-contain">
+                <motion.div
+                  {...slideMotionProps}
+                  className="w-full max-w-[740px]"
+                >
                   <LessonBlueprintView blueprint={lesson.blueprint} />
-                </div>
+                </motion.div>
               </section>
             );
           }
@@ -679,7 +752,7 @@ export function ScrollDeckView({
               <section
                 key={slide.id}
                 data-slide-idx={idx}
-                className="relative h-[100dvh] w-full snap-start snap-always flex flex-col justify-between bg-[#0B0D11] text-white overflow-hidden"
+                className="relative h-[100dvh] w-full snap-start flex flex-col justify-between bg-[#0B0D11] text-white overflow-hidden"
               >
                 <div className="relative h-[68dvh] w-full shrink-0 overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -704,7 +777,7 @@ export function ScrollDeckView({
                 >
                   <div className="flex flex-wrap items-center gap-2 mb-2.5">
                     <span
-                      className="rounded px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest"
+                      className="micro-label rounded px-2.5 py-0.5 font-bold"
                       style={{
                         backgroundColor: accentPrimary,
                         color: textOnAccent,
@@ -733,13 +806,16 @@ export function ScrollDeckView({
             <section
               key={slide.id}
               data-slide-idx={idx}
-              className="relative h-[100dvh] w-full snap-start snap-always flex flex-col items-center justify-center px-4 sm:px-10 py-20"
+              className="relative min-h-[100dvh] w-full snap-start flex flex-col items-center justify-center px-4 sm:px-12 py-24"
             >
-              <div className="w-full max-w-[900px] max-h-[calc(100dvh-9.5rem)] overflow-y-auto overscroll-contain pr-1 sm:pr-12">
+              <motion.div
+                {...slideMotionProps}
+                className="w-full max-w-[900px]"
+              >
                 {isNarrative ? (
                   <div className="mx-auto max-w-[600px] px-2 sm:px-4">
                     {slide.totalChunks && (
-                      <div className="mb-4 font-mono text-[10px] font-bold uppercase tracking-widest opacity-50">
+                      <div className="micro-label mb-4 font-bold opacity-50">
                         {(slide.chunkIndex ?? 0) + 1} / {slide.totalChunks}
                       </div>
                     )}
@@ -748,7 +824,7 @@ export function ScrollDeckView({
                 ) : (
                   <SingleStoryBlock block={slide.block} />
                 )}
-              </div>
+              </motion.div>
             </section>
           );
         })}

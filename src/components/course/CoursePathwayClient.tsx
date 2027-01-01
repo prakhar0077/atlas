@@ -58,6 +58,18 @@ export function CoursePathwayClient({ course }: CoursePathwayClientProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  // Global Cmd+K / Ctrl+K shortcut to open or toggle SearchModal on Course Pathway
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   // If navigated directly to ?module=<id>, expand and scroll smoothly to that module
   useEffect(() => {
     if (!requestedModuleId) return;
@@ -158,10 +170,13 @@ export function CoursePathwayClient({ course }: CoursePathwayClientProps) {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search course"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-obsidian-border bg-obsidian-surface text-zinc-300 hover:bg-obsidian-elevated transition"
+              aria-label="Search course (Command K)"
+              className="flex h-9 w-9 sm:w-auto sm:px-3 items-center justify-center sm:gap-1.5 rounded-full border border-obsidian-border bg-obsidian-surface text-zinc-300 hover:bg-obsidian-elevated transition"
             >
-              <Search className="h-4 w-4" />
+              <Search className="h-4 w-4 shrink-0" />
+              <kbd className="hidden sm:inline-flex items-center rounded border border-white/15 bg-white/5 px-1 py-0.5 font-mono text-[11px] leading-none text-zinc-400">
+                ⌘K
+              </kbd>
             </button>
             <button
               type="button"

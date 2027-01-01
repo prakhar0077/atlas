@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, BookOpen, Compass, Layers, Lock, Search, X } from "lucide-react";
 import { searchCurriculum } from "@/lib/curriculum";
+import { useOverlayDismiss } from "@/hooks/useOverlayDismiss";
 
 interface SearchModalProps {
   open: boolean;
@@ -18,26 +19,13 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
 
   const hits = useMemo(() => searchCurriculum(query), [query]);
 
+  useOverlayDismiss(open, onClose, { initialFocusRef: inputRef });
+
   useEffect(() => {
-    if (open) {
-      setTimeout(() => inputRef.current?.focus(), 60);
-    } else {
+    if (!open) {
       setQuery("");
     }
   }, [open]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        if (open) onClose();
-      } else if (e.key === "Escape" && open) {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
 
   const handleSelect = (href: string, status: "active" | "coming_soon") => {
     if (status === "coming_soon") return;
@@ -56,6 +44,9 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
           onClick={onClose}
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search curriculum"
             initial={{ opacity: 0, y: -16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.97 }}

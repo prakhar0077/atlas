@@ -432,7 +432,7 @@ export function ArchivalCardBlock({
     >
       <div className="flex items-center justify-between gap-2 mb-3">
         <span
-          className="rounded-md px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider"
+          className="micro-label rounded-md px-2 py-0.5 font-bold"
           style={{
             backgroundColor: `${accentPrimary}22`,
             color: accentPrimary,

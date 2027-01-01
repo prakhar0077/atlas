@@ -298,7 +298,7 @@ export function PlayableSimulationBlock({
             backgroundColor: `${accentPrimary}18`,
           }}
         >
-          <div className="font-mono text-[10px] uppercase tracking-wider opacity-75">
+          <div className="micro-label opacity-75">
             {block.metricLabel}
           </div>
           <div className="font-mono text-lg font-bold">{metricDisplay}</div>

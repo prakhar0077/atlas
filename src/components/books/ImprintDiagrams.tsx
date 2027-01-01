@@ -1,13 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { ImprintSlide } from "@/types/books";
+import { EASE_OUT, SPRING_SNAPPY, SPRING_SOFT } from "@/lib/motion";
 
 interface ImprintVisualStageProps {
   visual?: ImprintSlide["visual"];
   accentColor: string;
   reduceMotion?: boolean;
   darkMode?: boolean;
+  /** When false, all infinite/looping animations pause to save battery offscreen. */
+  isActive?: boolean;
 }
 
 export function ImprintVisualStage({
@@ -15,17 +19,34 @@ export function ImprintVisualStage({
   accentColor,
   reduceMotion = false,
   darkMode = false,
+  isActive = true,
 }: ImprintVisualStageProps) {
+  const [inView, setInView] = useState(false);
+  const shouldLoop = isActive && inView && !reduceMotion;
+
+  const viewportProps = {
+    amount: 0.4 as const,
+  };
+
   if (!visual) {
     return (
-      <div className="relative flex h-full w-full items-center justify-center">
+      <motion.div
+        viewport={viewportProps}
+        onViewportEnter={() => setInView(true)}
+        onViewportLeave={() => setInView(false)}
+        className="relative flex h-full w-full items-center justify-center"
+      >
         <motion.div
-          animate={reduceMotion ? undefined : { scale: [1, 1.06, 1] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          animate={shouldLoop ? { scale: [1, 1.06, 1] } : { scale: 1 }}
+          transition={
+            shouldLoop
+              ? { duration: 6, repeat: Infinity, ease: "easeInOut" }
+              : { duration: 0.25, ease: EASE_OUT }
+          }
           className="h-32 w-32 rounded-full opacity-25 blur-2xl"
           style={{ backgroundColor: accentColor }}
         />
-      </div>
+      </motion.div>
     );
   }
 
@@ -35,7 +56,12 @@ export function ImprintVisualStage({
     const rightLabel = visual.labels?.find((l) => l.side === "right");
 
     return (
-      <div className="relative flex h-full w-full items-center justify-center px-4 py-4">
+      <motion.div
+        viewport={viewportProps}
+        onViewportEnter={() => setInView(true)}
+        onViewportLeave={() => setInView(false)}
+        className="relative flex h-full w-full items-center justify-center px-4 py-4"
+      >
         <svg
           viewBox="0 0 360 220"
           className="h-full w-full max-w-[380px] overflow-visible"
@@ -55,7 +81,7 @@ export function ImprintVisualStage({
             strokeDasharray="6 4"
             initial={reduceMotion ? false : { opacity: 0, x: -12 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.55, ease: EASE_OUT }}
           />
           {/* Jagged / crooked shell icon on left */}
           <motion.path
@@ -66,7 +92,7 @@ export function ImprintVisualStage({
             strokeLinejoin="round"
             initial={reduceMotion ? false : { pathLength: 0 }}
             animate={{ pathLength: 1 }}
-            transition={{ duration: 1.1, ease: "easeOut" }}
+            transition={{ duration: 1.0, ease: EASE_OUT }}
           />
           <circle cx="88" cy="100" r="8" fill="#D97706" opacity="0.28" />
 
@@ -81,7 +107,7 @@ export function ImprintVisualStage({
             strokeDasharray="3 5"
             initial={reduceMotion ? false : { pathLength: 0 }}
             animate={{ pathLength: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            transition={{ duration: 0.75, delay: 0.15, ease: EASE_OUT }}
           />
           <motion.circle
             cx="180"
@@ -92,7 +118,7 @@ export function ImprintVisualStage({
             strokeWidth="2"
             initial={reduceMotion ? false : { scale: 0 }}
             animate={{ scale: 1 }}
-            transition={{ delay: 0.35, type: "spring", stiffness: 260 }}
+            transition={{ delay: 0.3, ...SPRING_SOFT }}
           />
           <text
             x="180"
@@ -118,7 +144,7 @@ export function ImprintVisualStage({
             strokeWidth="2"
             initial={reduceMotion ? false : { opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.55, ease: EASE_OUT }}
           />
           {/* Concentric serene circles */}
           {[42, 28, 14].map((r, i) => (
@@ -133,14 +159,18 @@ export function ImprintVisualStage({
               opacity={i === 2 ? 1 : 0.45 + i * 0.15}
               initial={reduceMotion ? false : { scale: 0.4, opacity: 0 }}
               animate={
-                reduceMotion
-                  ? { scale: 1, opacity: i === 2 ? 1 : 0.55 }
-                  : { scale: [1, 1.07, 1], opacity: i === 2 ? 1 : 0.55 }
+                shouldLoop
+                  ? { scale: [1, 1.07, 1], opacity: i === 2 ? 1 : 0.55 }
+                  : { scale: 1, opacity: i === 2 ? 1 : 0.55 }
               }
-              transition={{
-                scale: { duration: 4 + i, repeat: Infinity, ease: "easeInOut" },
-                opacity: { duration: 0.7, delay: 0.25 + i * 0.15 },
-              }}
+              transition={
+                shouldLoop
+                  ? {
+                      scale: { duration: 4 + i, repeat: Infinity, ease: "easeInOut" },
+                      opacity: { duration: 0.65, delay: 0.2 + i * 0.12, ease: EASE_OUT },
+                    }
+                  : { duration: 0.35, ease: EASE_OUT }
+              }
             />
           ))}
           <circle cx="273" cy="102" r="5" fill="#F59E0B" />
@@ -179,7 +209,7 @@ export function ImprintVisualStage({
             </foreignObject>
           )}
         </svg>
-      </div>
+      </motion.div>
     );
   }
 
@@ -189,7 +219,12 @@ export function ImprintVisualStage({
       // 01 temple-space: Draw amber walls around "Inside". Tilt one wall, then open both.
       // A single teal grid spans "Inside" and "Outside" without bending.
       return (
-        <div className="relative flex h-full w-full items-center justify-center px-3 py-2">
+        <motion.div
+          viewport={viewportProps}
+          onViewportEnter={() => setInView(true)}
+          onViewportLeave={() => setInView(false)}
+          className="relative flex h-full w-full items-center justify-center px-3 py-2"
+        >
           <svg
             viewBox="0 0 320 220"
             className="h-full w-full max-w-[360px] overflow-visible"
@@ -250,16 +285,20 @@ export function ImprintVisualStage({
               style={{ transformOrigin: "110px 164px" }}
               initial={reduceMotion ? { rotate: -58, opacity: 0.35 } : { rotate: 0, opacity: 1 }}
               animate={
-                reduceMotion
-                  ? { rotate: -58, opacity: 0.35 }
-                  : { rotate: [0, 12, -58, -58, 0], opacity: [1, 1, 0.38, 0.38, 1] }
+                shouldLoop
+                  ? { rotate: [0, 12, -58, -58, 0], opacity: [1, 1, 0.38, 0.38, 1] }
+                  : { rotate: -58, opacity: 0.35 }
               }
-              transition={{
-                duration: 7,
-                times: [0, 0.25, 0.58, 0.86, 1],
-                repeat: reduceMotion ? 0 : Infinity,
-                ease: "easeInOut",
-              }}
+              transition={
+                shouldLoop
+                  ? {
+                      duration: 7,
+                      times: [0, 0.25, 0.58, 0.86, 1],
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }
+                  : { duration: 0.35, ease: EASE_OUT }
+              }
             >
               <line
                 x1="110"
@@ -277,16 +316,20 @@ export function ImprintVisualStage({
               style={{ transformOrigin: "210px 164px" }}
               initial={reduceMotion ? { rotate: 58, opacity: 0.35 } : { rotate: 0, opacity: 1 }}
               animate={
-                reduceMotion
-                  ? { rotate: 58, opacity: 0.35 }
-                  : { rotate: [0, 0, 58, 58, 0], opacity: [1, 1, 0.38, 0.38, 1] }
+                shouldLoop
+                  ? { rotate: [0, 0, 58, 58, 0], opacity: [1, 1, 0.38, 0.38, 1] }
+                  : { rotate: 58, opacity: 0.35 }
               }
-              transition={{
-                duration: 7,
-                times: [0, 0.25, 0.58, 0.86, 1],
-                repeat: reduceMotion ? 0 : Infinity,
-                ease: "easeInOut",
-              }}
+              transition={
+                shouldLoop
+                  ? {
+                      duration: 7,
+                      times: [0, 0.25, 0.58, 0.86, 1],
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }
+                  : { duration: 0.35, ease: EASE_OUT }
+              }
             >
               <line
                 x1="210"
@@ -309,16 +352,20 @@ export function ImprintVisualStage({
               strokeLinecap="round"
               initial={reduceMotion ? { y: -14, opacity: 0.25 } : { y: 0, opacity: 1 }}
               animate={
-                reduceMotion
-                  ? { y: -14, opacity: 0.25 }
-                  : { y: [0, 0, -14, -14, 0], opacity: [1, 1, 0.22, 0.22, 1] }
+                shouldLoop
+                  ? { y: [0, 0, -14, -14, 0], opacity: [1, 1, 0.22, 0.22, 1] }
+                  : { y: -14, opacity: 0.25 }
               }
-              transition={{
-                duration: 7,
-                times: [0, 0.25, 0.58, 0.86, 1],
-                repeat: reduceMotion ? 0 : Infinity,
-                ease: "easeInOut",
-              }}
+              transition={
+                shouldLoop
+                  ? {
+                      duration: 7,
+                      times: [0, 0.25, 0.58, 0.86, 1],
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }
+                  : { duration: 0.35, ease: EASE_OUT }
+              }
             />
 
             {/* Amber Base Floor */}
@@ -338,8 +385,16 @@ export function ImprintVisualStage({
               cy="100"
               r="3.5"
               fill="#14B8A6"
-              animate={reduceMotion ? undefined : { scale: [1, 1.35, 1], opacity: [0.7, 1, 0.7] }}
-              transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+              animate={
+                shouldLoop
+                  ? { scale: [1, 1.35, 1], opacity: [0.7, 1, 0.7] }
+                  : { scale: 1, opacity: 0.85 }
+              }
+              transition={
+                shouldLoop
+                  ? { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
+                  : { duration: 0.25, ease: EASE_OUT }
+              }
             />
 
             {/* Bottom Caption */}
@@ -355,13 +410,18 @@ export function ImprintVisualStage({
               Walls tilt and fall — the space never bends
             </text>
           </svg>
-        </div>
+        </motion.div>
       );
     }
 
     if (visual.diagramVariant === "rope-and-snake") {
       return (
-        <div className="relative flex h-full w-full items-center justify-center px-3 py-3">
+        <motion.div
+          viewport={viewportProps}
+          onViewportEnter={() => setInView(true)}
+          onViewportLeave={() => setInView(false)}
+          className="relative flex h-full w-full items-center justify-center px-3 py-3"
+        >
           <svg
             viewBox="0 0 380 230"
             className="h-full w-full max-w-[390px] overflow-visible"
@@ -394,8 +454,12 @@ export function ImprintVisualStage({
               cy="65"
               r="3"
               fill="#FCA5A5"
-              animate={reduceMotion ? undefined : { opacity: [0.3, 1, 0.3] }}
-              transition={{ duration: 1.8, repeat: Infinity }}
+              animate={shouldLoop ? { opacity: [0.3, 1, 0.3] } : { opacity: 0.85 }}
+              transition={
+                shouldLoop
+                  ? { duration: 1.8, repeat: Infinity }
+                  : { duration: 0.2, ease: EASE_OUT }
+              }
             />
             <text
               x="103"
@@ -436,8 +500,16 @@ export function ImprintVisualStage({
               fill="none"
               stroke="#F59E0B"
               strokeWidth="1.5"
-              animate={reduceMotion ? undefined : { scale: [1, 1.5, 1], opacity: [0.8, 0, 0.8] }}
-              transition={{ duration: 2.5, repeat: Infinity }}
+              animate={
+                shouldLoop
+                  ? { scale: [1, 1.5, 1], opacity: [0.8, 0, 0.8] }
+                  : { scale: 1, opacity: 0.6 }
+              }
+              transition={
+                shouldLoop
+                  ? { duration: 2.5, repeat: Infinity }
+                  : { duration: 0.25, ease: EASE_OUT }
+              }
             />
             {/* Simple Harmless Rope Coil */}
             <motion.path
@@ -472,7 +544,7 @@ export function ImprintVisualStage({
               strokeWidth="2"
               initial={reduceMotion ? false : { scale: 0 }}
               animate={{ scale: 1 }}
-              transition={{ delay: 0.4, type: "spring", stiffness: 250 }}
+              transition={{ delay: 0.3, ...SPRING_SOFT }}
             />
             <text
               x="190"
@@ -508,7 +580,7 @@ export function ImprintVisualStage({
               Don&apos;t fight the snake — switch on the Witness
             </text>
           </svg>
-        </div>
+        </motion.div>
       );
     }
 
@@ -516,7 +588,12 @@ export function ImprintVisualStage({
     const rightLabel = visual.labels?.find((l) => l.side === "right");
 
     return (
-      <div className="relative flex h-full w-full items-center justify-center px-3 py-3">
+      <motion.div
+        viewport={viewportProps}
+        onViewportEnter={() => setInView(true)}
+        onViewportLeave={() => setInView(false)}
+        className="relative flex h-full w-full items-center justify-center px-3 py-3"
+      >
         <svg
           viewBox="0 0 380 230"
           className="h-full w-full max-w-[390px] overflow-visible"
@@ -558,11 +635,15 @@ export function ImprintVisualStage({
             <motion.g
               key={node.label}
               animate={
-                reduceMotion
-                  ? undefined
-                  : { y: [0, idx % 2 === 0 ? -5 : 5, 0] }
+                shouldLoop
+                  ? { y: [0, idx % 2 === 0 ? -5 : 5, 0] }
+                  : { y: 0 }
               }
-              transition={{ duration: 3.5 + idx * 0.6, repeat: Infinity, ease: "easeInOut" }}
+              transition={
+                shouldLoop
+                  ? { duration: 3.5 + idx * 0.6, repeat: Infinity, ease: "easeInOut" }
+                  : { duration: 0.25, ease: EASE_OUT }
+              }
             >
               <circle cx={node.cx} cy={node.cy} r="16" fill="#F59E0B" opacity="0.22" />
               <circle cx={node.cx} cy={node.cy} r="5.5" fill="#D97706" />
@@ -588,7 +669,7 @@ export function ImprintVisualStage({
             fill="#0F766E"
             initial={reduceMotion ? false : { scale: 0 }}
             animate={{ scale: 1 }}
-            transition={{ delay: 0.4, type: "spring", stiffness: 220 }}
+            transition={{ delay: 0.3, ...SPRING_SNAPPY }}
           />
           <motion.circle
             cx="190"
@@ -598,9 +679,15 @@ export function ImprintVisualStage({
             stroke="#0F766E"
             strokeWidth="1.5"
             animate={
-              reduceMotion ? undefined : { scale: [1, 1.35, 1], opacity: [0.65, 0, 0.65] }
+              shouldLoop
+                ? { scale: [1, 1.35, 1], opacity: [0.65, 0, 0.65] }
+                : { scale: 1, opacity: 0.45 }
             }
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+            transition={
+              shouldLoop
+                ? { duration: 3, repeat: Infinity, ease: "easeInOut" }
+                : { duration: 0.25, ease: EASE_OUT }
+            }
           />
           <circle cx="190" cy="115" r="4" fill="#FEF3C7" />
 
@@ -682,24 +769,37 @@ export function ImprintVisualStage({
             Untouched Awareness
           </text>
         </svg>
-      </div>
+      </motion.div>
     );
   }
 
   // 3. Sanskrit Verse Poster Card
   if (visual.kind === "sanskrit-verse") {
     return (
-      <div className="relative flex h-full w-full flex-col items-center justify-center px-6 text-center">
+      <motion.div
+        viewport={viewportProps}
+        onViewportEnter={() => setInView(true)}
+        onViewportLeave={() => setInView(false)}
+        className="relative flex h-full w-full flex-col items-center justify-center px-6 text-center"
+      >
         <motion.div
-          animate={reduceMotion ? undefined : { scale: [1, 1.1, 1], opacity: [0.18, 0.28, 0.18] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+          animate={
+            shouldLoop
+              ? { scale: [1, 1.1, 1], opacity: [0.18, 0.28, 0.18] }
+              : { scale: 1, opacity: 0.2 }
+          }
+          transition={
+            shouldLoop
+              ? { duration: 6, repeat: Infinity, ease: "easeInOut" }
+              : { duration: 0.3, ease: EASE_OUT }
+          }
           className="absolute h-44 w-44 rounded-full blur-2xl"
           style={{ backgroundColor: accentColor }}
         />
         <motion.p
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.45, ease: EASE_OUT }}
           className="relative whitespace-pre-line font-serif text-xl sm:text-2xl font-semibold leading-relaxed tracking-wide max-w-md"
           style={{ color: darkMode ? "#99F6E4" : "#0F766E" }}
         >
@@ -712,30 +812,43 @@ export function ImprintVisualStage({
         <motion.p
           initial={reduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.25, duration: 0.6 }}
+          transition={{ delay: 0.2, duration: 0.45, ease: EASE_OUT }}
           className={`relative whitespace-pre-line font-serif italic text-xs sm:text-sm max-w-md leading-relaxed ${
             darkMode ? "text-zinc-300" : "text-slate-600"
           }`}
         >
           {visual.transliteration}
         </motion.p>
-      </div>
+      </motion.div>
     );
   }
 
   // 4. Generated Art floating cleanly on the open canvas (zero boxy cutout!)
   return (
-    <div className="relative flex h-full w-full items-center justify-center">
+    <motion.div
+      viewport={viewportProps}
+      onViewportEnter={() => setInView(true)}
+      onViewportLeave={() => setInView(false)}
+      className="relative flex h-full w-full items-center justify-center"
+    >
       {visual.imageUrl && (
         <motion.img
           src={visual.imageUrl}
           alt=""
           initial={reduceMotion ? false : { opacity: 0.9, scale: 0.98 }}
-          animate={reduceMotion ? { scale: 1 } : { opacity: 1, scale: [1, 1.03, 1] }}
-          transition={{
-            opacity: { duration: 0.45 },
-            scale: { duration: 14, repeat: Infinity, ease: "easeInOut" },
-          }}
+          animate={
+            shouldLoop
+              ? { opacity: 1, scale: [1, 1.03, 1] }
+              : { opacity: 1, scale: 1 }
+          }
+          transition={
+            shouldLoop
+              ? {
+                  opacity: { duration: 0.4, ease: EASE_OUT },
+                  scale: { duration: 14, repeat: Infinity, ease: "easeInOut" },
+                }
+              : { duration: 0.3, ease: EASE_OUT }
+          }
           className="h-full max-h-[36dvh] w-auto max-w-full rounded-2xl object-contain"
           style={{
             WebkitMaskImage:
@@ -745,6 +858,6 @@ export function ImprintVisualStage({
           }}
         />
       )}
-    </div>
+    </motion.div>
   );
 }
