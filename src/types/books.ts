@@ -48,6 +48,8 @@ export interface BookModule {
   subtitle: string;
   thumbnailImage?: string;
   estimatedMinutes: number;
+  /** Full reader lesson in the course with the same ID as this book. */
+  lessonId?: string;
   slides: ImprintSlide[];
 }
 

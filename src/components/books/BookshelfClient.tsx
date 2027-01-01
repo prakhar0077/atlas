@@ -186,18 +186,29 @@ export function BookshelfClient({ groups }: { groups: ShelfGroup[] }) {
   const completedModuleIds = useMemo(() => {
     const set = new Set<string>();
     const modules = progress.bookProgress?.modules ?? {};
-    Object.entries(modules).forEach(([id, rec]) => {
-      if (rec.completed) set.add(id);
-    });
+    for (const { books } of groups) {
+      for (const book of books) {
+        for (const unit of book.modules) {
+          const record = unit.lessonId ? progress.lessons[unit.lessonId] : modules[unit.id];
+          if (record?.completed) set.add(unit.id);
+        }
+      }
+    }
     return set;
-  }, [progress.bookProgress]);
+  }, [groups, progress.bookProgress, progress.lessons]);
 
   const continueTarget = useMemo(
     () => resolveContinueTarget(progress),
     [progress]
   );
 
-  const continueHref = progress.bookProgress?.activeBook
+  const active = progress.activeLesson;
+  const activeArticle = active && groups.some(({ books }) => books.some((book) =>
+    book.id === active.courseId && book.modules.some((unit) => unit.lessonId === active.lessonId)
+  )) && active.updatedAt >= (progress.bookProgress?.activeBook?.updatedAt ?? "");
+  const continueHref = activeArticle
+    ? `/course/${active.courseId}/lesson/${active.lessonId}`
+    : progress.bookProgress?.activeBook
     ? `/books/${progress.bookProgress.activeBook.bookId}/module/${progress.bookProgress.activeBook.moduleId}`
     : continueTarget
       ? `/course/${continueTarget.courseId}/lesson/${continueTarget.lessonId}`

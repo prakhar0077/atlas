@@ -1,211 +1,22 @@
-import { Book, BookModule } from "@/types/books";
+import type { Book, BookModule } from "@/types/books";
+import type { Lesson } from "@/types/curriculum";
+import { ag01 } from "@/data/lessons/ashtavakra-gita/01";
+import { ag02 } from "@/data/lessons/ashtavakra-gita/02";
 
-/**
- * Atlas • Aṣṭāvakra Gītā | Planned 10-Unit Visual Edition
- * Unit 1 is now live (10 slides, ~16 min) with custom `temple-space` SVG animation.
- * Units 2–6 retain the prior draft until replaced by GPT's expanded units.
- */
-export const ashtavakraUnit1: BookModule = {
-  id: "ag-unit-1",
-  bookId: "ashtavakra-gita",
-  order: 1,
-  unitLabel: "UNIT 1",
-  title: "The boy at the gate",
-  subtitle:
-    "A father loses a debate. A king asks three questions. Who gets to decide what you are?",
-  thumbnailImage: "/images/books/ashtavakra/unit1-janaka-court.svg",
-  estimatedMinutes: 16,
-  slides: [
-    {
-      id: "ag-u1-s1",
-      slideType: "visual-concept",
-      eyebrow: "PROLOGUE · MITHILĀ",
-      headline: "He came looking for his father",
-      body: "In his twelfth year, a boy is pulled off the lap of the man he calls Father. His playmate has just told him the man is his grandfather. By the time Aṣṭāvakra leaves for King Janaka’s court, he knows what happened to his father, and he has a splendid sales pitch for the trip. There will be debates, he tells his companion, and excellent food.",
-      deepDiveExample: {
-        label: "Why the boy needs to get inside",
-        content:
-          "The Mahābhārata gives us two stories about the boy’s father. First comes the story behind his name. While Sujātā was pregnant, the child spoke from her womb to question his father’s recitation. Kahoḍa, embarrassed in front of his pupils, cursed him. Aṣṭa means eight and vakra means bent. The epic explains the eight bends in the boy’s body through the fury of a teacher who could bear a whole night of study more easily than a moment of correction.\n\nThe second story begins with money. Sujātā had asked how they would manage when the baby came. Kahoḍa went to Janaka’s court for help, lost a debate to Bandin and was submerged in water. His family kept this from the child. The lap belongs to Uddālaka. The playmate who pulls him away is Śvetaketu, his uncle, almost exactly his own age.\n\nHere is the detail I would keep if the whole story had to fit on a postcard. The boy cries, goes home, asks his mother where his father is, then invites the very person who hurt him to come along. Now the two of them have to get past a man employed to keep children out.",
-      },
-      visual: {
-        kind: "generated-art",
-        imageUrl: "/images/books/ashtavakra/unit1-janaka-court.svg",
-      },
-      sourceFooter: "Mahābhārata · Vana Parva 3.132.3–4, 8–20",
-    },
-    {
-      id: "ag-u1-s2",
-      slideType: "quote-commentary",
-      eyebrow: "AT THE GATE · AṢṬĀVAKRA SPEAKS",
-      headline: "How old is an argument?",
-      body: "The gatekeeper has a perfectly respectable theory of education. Children learn from elders, learning takes time, and the assembly admits learned elders. Aṣṭāvakra has spotted a small administrative problem with this theory. If the man at the gate can settle the question by inspecting the colour of your hair, what exactly are the scholars inside going to do?",
-      deepDiveExample: {
-        label: "Read the verse • What makes an elder?",
-        content:
-          "“A grey head alone makes nobody an elder. Even a child who understands is counted an elder by the gods.”\n\nNa means “not”. Tena means “by that”, answered by yena, “by which” or here “because”. Sthaviraḥ is an elder and bhavati means “becomes”. Asya means “his”, palitam “grey” and śiraḥ “head”. Read the joined yenāsya as yena plus asya. The first line denies that one visible fact settles the question.\n\nBālaḥ is a child. Api adds the surprise, “even”. Yaḥ means “whoever” and prajānāti means “understands clearly”, from pra and √jñā, to know. Tam means “that person”, devāḥ “the gods”, sthaviram “as an elder”, and viduḥ “they know” or “recognise”. The little mark in bālo ’pi records a dropped vowel.\n\nGive the gatekeeper his strongest case. Experience often improves judgment. But suppose an intern has just noticed that your revenue forecast counts March twice. How many birthdays would turn that observation into a valid objection? You can test the arithmetic today. The boy has earned a hearing. He still has a debate to win.",
-      },
-      visual: {
-        kind: "sanskrit-verse",
-        sanskritText:
-          "न तेन स्थविरो भवति येनास्य पलितं शिरः ।\nबालोऽपि यः प्रजानाति तं देवाः स्थविरं विदुः ॥",
-        transliteration:
-          "na tena sthaviro bhavati yenāsya palitaṃ śiraḥ |\nbālo ’pi yaḥ prajānāti taṃ devāḥ sthaviraṃ viduḥ ||",
-      },
-      sourceFooter: "Mahābhārata · Vana Parva 3.133.5–11 · Verse 11",
-    },
-    {
-      id: "ag-u1-s3",
-      slideType: "quote-commentary",
-      eyebrow: "THE DEBATE · KAHOḌA SPEAKS",
-      headline: "This time, his father listens",
-      body: "The duel runs on numbers. Bandin and Aṣṭāvakra take turns naming things that come in ones, twos, threes, all the way to thirteen, where Bandin stalls halfway through a verse. The boy supplies the missing half. Then the defeated scholars return from the waters, and one of them has something extraordinary to say about being outdone by his own son.",
-      deepDiveExample: {
-        label: "Read the verse • A father revises his verdict",
-        content:
-          "Bandin explains that the scholars had gone to a sacrifice held by his father, Varuṇa. Among those who return is Kahoḍa. He tells Janaka that his son has accomplished what he could not. Then he generalises. “A strong son may be born to a weak man, a wise one to a foolish man, or a learned one to someone without learning, O Janaka.”\n\nUta introduces each fresh possibility, “and again”. Abalasya means “of one without strength” and balavān “possessing strength”. Bālasya means “of a child” or, here, “of someone immature”. Paṇḍitaḥ means “wise”. Vā means “or”. Aviduṣaḥ is “of one who does not know”, vidvān “one who knows”, both built on √vid, to know. Putraḥ means “son”, Janaka addresses the king, and jāyate, from √jan, means “is born”. The final verb serves all three pairs.\n\nListen for bāla. At the gate it named the young person presumed incapable of wisdom. In the father’s mouth it can describe an adult. Kahoḍa once punished a correction when his pupils could hear it. Now he acknowledges his son’s superiority in front of a king. Which performance required more learning?",
-      },
-      visual: {
-        kind: "sanskrit-verse",
-        sanskritText:
-          "उताबलस्य बलवानुत बालस्य पण्डितः ।\nउत वाविदुषो विद्वान्पुत्रो जनक जायते ॥",
-        transliteration:
-          "utābalasya balavānuta bālasya paṇḍitaḥ |\nuta vāviduṣo vidvānputro janaka jāyate ||",
-      },
-      sourceFooter: "Mahābhārata · Vana Parva 3.134.7–25, 31–34 · Verse 34",
-    },
-    {
-      id: "ag-u1-s4",
-      slideType: "animated-diagram",
-      eyebrow: "TWO WAYS OF SEEING · DṚṢṬI",
-      headline: "Can a crooked wall bend space?",
-      body: "When you draw a temple with one wall leaning in, your pencil changes the shape of the room, but did anything happen to space itself? Now try the analogy where it gets uncomfortable. In a video call, you watch your own face flinch at a question. How quickly does a movement of the mouth become a discovery about who you are?",
-      deepDiveExample: {
-        label: "Try Chinmayananda’s temple analogy",
-        content:
-          "A familiar retelling has scholars laugh at the boy’s appearance. Keep that scene distinct from the epic’s exchange about age. Two teaching terms help explain its force. Carma means skin, and dṛṣṭi, from √dṛś, means seeing or a way of seeing. Carma-dṛṣṭi stops at the surface. Ātma-dṛṣṭi asks what is true of the Self, ātman, when the surface changes.\n\nIn the temple analogy associated with Swami Chinmayananda’s edition, the walls let us refer to “the space in the temple”. Demolish a wall. Which part of space has to be carried outside with the rubble? The boundary was real enough to obstruct a pilgrim. We made a further move when we assigned that boundary to space itself.\n\nApply the distinction carefully. A body can hurt. A room can exclude someone who needs a ramp. Fix the entrance. The philosophical question is whether a physical limit also belongs to the awareness to which the limit is evident. Space is a useful comparison precisely up to that point. Space does not know a wall. You know the flinch, and a moment later you also know the verdict you passed on it.",
-      },
-      visual: {
-        kind: "animated-svg-diagram",
-        diagramVariant: "temple-space",
-      },
-      sourceFooter:
-        "Mahābhārata 3.133.9–11 · Temple analogy from Chinmaya Publications’ Aṣṭāvakra Gītā overview",
-    },
-    {
-      id: "ag-u1-s5",
-      slideType: "quote-commentary",
-      eyebrow: "AṢṬĀVAKRA GĪTĀ 1.1 · JANAKA SPEAKS",
-      headline: "The king says “how” three times",
-      body: "When you open the Aṣṭāvakra Gītā itself, the gatekeeper, the contest and the water have vanished. The person with the power to admit a teacher now asks to be taught. Janaka wants to know how knowledge is gained, how freedom will come and how dispassion is acquired. Why would a man who has already asked how to be free still need a third question about letting go?",
-      deepDiveExample: {
-        label: "Read 1.1 • Three questions, one request",
-        content:
-          "Pause each time you reach kathaṃ, “how”. You will hear the king restart twice. His three questions have different grammatical shapes.\n\nJñānam, from √jñā, is knowledge. Avāpnoti, from ava and √āp, means “one obtains”. In the next clause muktiḥ, liberation, comes from √muc, to release. Bhaviṣyati is the future of √bhū, to be or become. Now freedom itself is the subject. How will it come about? The joined muktirbhaviṣyati is what happens to muktiḥ before that voiced consonant.\n\nVairāgyam means dispassion. Ca adds “and”. The third kathaṃ leads to prāptam, “attained”, from pra and √āp. Etad gathers the whole request into “this”. Brūhi is the command “tell”, mama means “of me”, idiomatically “to me” here, and prabho addresses a revered master.\n\nThe Sanskrit gives us the word “knowledge” without naming its object. We read it as knowledge of the Self because of the teacher’s reply in 1.3. That matters. Had the king asked for better information about the world, the obvious next move would be to give him some. Aṣṭāvakra will instead invite him to examine the knower.",
-      },
-      visual: {
-        kind: "sanskrit-verse",
-        sanskritText:
-          "कथं ज्ञानमवाप्नोति कथं मुक्तिर्भविष्यति ।\nवैराग्यं च कथं प्राप्तमेतद् ब्रूहि मम प्रभो ॥",
-        transliteration:
-          "kathaṃ jñānamavāpnoti kathaṃ muktirbhaviṣyati |\nvairāgyaṃ ca kathaṃ prāptametad brūhi mama prabho ||",
-      },
-      sourceFooter: "Aṣṭāvakra Gītā · 1.1 · Janaka’s three questions",
-    },
-    {
-      id: "ag-u1-s6",
-      slideType: "animated-diagram",
-      eyebrow: "FIRST HOW · JÑĀNA",
-      headline: "Who noticed the impostor?",
-      body: "The moment you get the promotion, your shoulders climb towards your ears, a wave of dread arrives, and a very articulate voice explains that the hiring committee has made a clerical error. You can identify the tension, the feeling and the argument separately. Now try to identify the one to whom all three are obvious. What would you look for?",
-      deepDiveExample: {
-        label: "Take the body, mind and intellect apart",
-        content:
-          "Swami Chinmayananda’s BMI model gives us three handles on the episode. B is the body, including the shoulders. M is the mind in its feeling and doubting function. I is the intellect, which discriminates and arrives at judgments, including some spectacularly bad ones. The letters describe functions. There need be no little committee sitting behind your eyes.\n\nTry to locate the witness, sākṣī. Perhaps a picture appears of a calmer you sitting behind the frightened you. Good. Is the picture known? If so, it belongs with the other things you can report. Perhaps the picture disappears and there is a pleasant blank. You noticed that too. Even the diagram’s glowing centre is another thing you see.\n\nThe argument takes a precise first step. Any candidate you can point to as an object leaves open the question of what knows it. Advaita directs the word “I” to the awareness already evident in each report. A minute of introspection alone cannot establish every claim Advaita makes about that awareness. It can expose a curious habit, though. Asked about the knower, we keep handing over increasingly subtle things known.",
-      },
-      visual: {
-        kind: "animated-svg-diagram",
-        diagramVariant: "witness-vs-mind",
-      },
-      sourceFooter: "Aṣṭāvakra Gītā · 1.1, 1.3, 1.7 · Chinmayananda’s BMI framework",
-    },
-    {
-      id: "ag-u1-s7",
-      slideType: "original-example",
-      eyebrow: "SECOND HOW · MUKTI",
-      headline: "Nine heads. Ten wet people.",
-      body: "When ten travellers cross a river, each of them counts the survivors on the far bank, gets nine, and bursts into grief. A stranger promises to produce the missing traveller without getting his feet wet. If you can see how he will do it, you have spotted a difficulty in Janaka’s second question. When, exactly, will the tenth person arrive?",
-      deepDiveExample: {
-        label: "What a sentence can change",
-        content:
-          "Have the first traveller count aloud. At nine the stranger points to the counter and says, “You are the tenth.” The group gains a piece of knowledge. Nobody gains a travelling companion. Yet a real search ends, and the person who was about to dive back into the current stays on the bank.\n\nThis traditional Vedānta illustration gives us a name for an odd kind of attainment, prāptasya prāptiḥ, gaining what is already gained. The mistake survives nine accurate observations. Its source is the counter’s unexamined decision about who belongs in the count. Chinmaya teachers distinguish non-apprehension from misapprehension. The counter overlooks his own presence, then supplies a tragedy to explain the gap. Advaita calls these two functions āvaraṇa, veiling, and vikṣepa, projection. Counting the same nine people more carefully could keep the search going all afternoon.\n\nHere is the limit of the story. A traveller can be counted as one more body. In the previous experiment, every additional object left the knower unaccounted for. The comparison concerns how an error ends. If I mistake a limit of the body for a limit of the Self, knowledge can correct that attribution. If someone really is missing, start the search. Everything depends on diagnosing which problem you have. Can a person cling to the search itself?",
-      },
-      visual: {
-        kind: "split-metaphor",
-        labels: [
-          { text: "Nine counted", side: "left", color: "#F59E0B" },
-          { text: "Ten present", side: "right", color: "#14B8A6" },
-        ],
-      },
-      sourceFooter: "Aṣṭāvakra Gītā · 1.1, 1.4 · Traditional tenth-man illustration",
-    },
-    {
-      id: "ag-u1-s8",
-      slideType: "original-example",
-      eyebrow: "SKEPTIC’S OBJECTION · THIRD HOW",
-      headline: "Wouldn’t detachment make me a lousy friend?",
-      body: "It’s two in the morning. A friend has written to ask whether you’re still awake. You care about her, you have an interview at nine, and a small part of you would dearly love to be the person she always calls first. If vairāgya means loosening attachment, which of those three facts are you supposed to stop caring about?",
-      deepDiveExample: {
-        label: "Separate care from the need to be needed",
-        content:
-          "Take the objection seriously. People can use the language of detachment to make neglect sound spiritually expensive. A friend who needs help gets very little comfort from hearing that your awareness is boundless.\n\nRāga, related to √rañj, to colour, names the attraction that colours judgment. Vairāgya is the condition of being free of that colouring. In the Tattvabodha, dispassion extends even to the pleasures you hope to earn in a future world. Here we can examine one tiny reward available tonight, the pleasure of being indispensable.\n\nAsk what happened. Suppose she needs someone close by and her sister lives two doors down. You can stay on the call while she wakes her sister. Now imagine she thanks you, hangs up and spends the next hour talking to her sister instead. What, precisely, feels lost? Her situation has improved. Your starring role has shrunk.\n\nThat little sting is useful evidence. It reveals a private bargain hidden inside an act of care. Dispassion lets the friend’s actual need carry more weight than the bargain. It also explains why Janaka might ask about letting go. How well can I examine an idea if my happiness depends on the verdict?",
-      },
-      visual: {
-        kind: "split-metaphor",
-        labels: [
-          { text: "Need me", side: "left", color: "#F59E0B" },
-          { text: "What helps?", side: "right", color: "#14B8A6" },
-        ],
-      },
-      sourceFooter: "Aṣṭāvakra Gītā · 1.1 · Vairāgya · Tattvabodha 1.2",
-    },
-    {
-      id: "ag-u1-s9",
-      slideType: "visual-concept",
-      eyebrow: "ADHIKĀRĪ · THE PREPARED STUDENT",
-      headline: "The gatekeeper had a point",
-      body: "Imagine sending your best work to someone whose judgment you trust. It comes back with a single devastating correction, and halfway through reading it you’re already drafting the defence. The teacher is available, the words are legible, and the lesson has almost no chance of getting through. What would have to change for you to finish reading?",
-      deepDiveExample: {
-        label: "Four qualifications in one difficult email",
-        content:
-          "An adhikārī is someone equipped for a particular inquiry. The Tattvabodha groups the preparation for Self-inquiry into four qualifications, sādhana-catuṣṭaya. This is a teaching framework we bring to Janaka’s question. He never recites a list of his credentials.\n\nFirst comes viveka, discrimination between the enduring and the transient. Even a glowing review has a short life. Second comes vairāgya. Can you afford to learn something at the cost of that glow?\n\nThird is a wealth of six disciplines, ṣaṭ-sampatti. Watch them work together. Śama steadies the mind. Dama keeps your finger off Send. Uparama, here understood as attending to your own duty, brings you back to checking the work. Titikṣā bears the sting. Śraddhā gives the teacher and the teaching enough trust for a fair hearing. Samādhāna holds attention on the disputed sentence until you understand it. You may still find the reviewer mistaken.\n\nFourth is mumukṣutva, the desire for liberation. Here the email analogy runs out. You can become superb at taking feedback while remaining utterly dependent on approval. Do you want a better review, or freedom from having to build a self out of reviews?",
-      },
-      visual: {
-        kind: "generated-art",
-        imageUrl: "/images/books/ashtavakra/unit2-witness-sky.svg",
-      },
-      sourceFooter:
-        "Aṣṭāvakra Gītā · 1.1 · Tattvabodha 1.1–1.4, Sādhana-catuṣṭaya",
-    },
-    {
-      id: "ag-u1-s10",
-      slideType: "reflection-check",
-      eyebrow: "60 SECONDS · RETURN TO THE GATE",
-      headline: "Whose verdict did you let in?",
-      body: "Pick a small moment from today when you decided what sort of person you are. Perhaps you missed a question in a meeting and the gatekeeper in your head quietly stamped “out of my depth” across your forehead. Give Janaka’s three questions twenty seconds each. Which part of that verdict deserves to come through the gate with you?",
-      deepDiveExample: {
-        label: "Run the minute • Save one sentence",
-        content:
-          "Start a minute timer. Choose a mild example you can examine without getting swept away. Keep your eyes open.\n\n0–20 seconds · Knowledge. Name one observable event, then the story it became. Try “I asked her to repeat the question” and “Everyone knows I’m out of my depth”. Say each slowly. Which claim could a recording verify? Notice that you are aware of both the memory and the conclusion.\n\n20–40 seconds · Freedom. Let the embarrassing sentence come back exactly as it was. Can you hear it inwardly and still choose a useful next move? Try composing the question you actually needed to ask. If your face is still warm, include that fact. The exercise has no calmness requirement.\n\n40–60 seconds · Dispassion. Imagine nobody will ever know you fixed the mistake. Which action is still worth taking? In Reflection Notes, finish “Even without the credit, I will” with one specific verb and its object.\n\nStop there. This minute tests a habit of judgment. It cannot certify liberation. Look at the action you chose. Did it require honesty, patience, perhaps some kindness? The king has asked for knowledge of the Self. His teacher’s first reply will sound surprisingly like advice about character.",
-      },
-      visual: {
-        kind: "animated-svg-diagram",
-        diagramVariant: "witness-vs-mind",
-      },
-      sourceFooter:
-        "Aṣṭāvakra Gītā · 1.1–2 · Atlas reflection on Janaka’s questions",
-    },
-  ],
-};
+function articleUnit(lesson: Lesson, thumbnailImage: string): BookModule {
+  return {
+    id: `ag-unit-${lesson.order}`,
+    bookId: lesson.courseId,
+    order: lesson.order,
+    unitLabel: `UNIT ${lesson.order}`,
+    title: lesson.title,
+    subtitle: lesson.subtitle,
+    thumbnailImage,
+    estimatedMinutes: lesson.estimatedMinutes,
+    lessonId: lesson.id,
+    slides: [],
+  };
+}
 
 export const ASHTAVAKRA_GITA_BOOK: Book = {
   id: "ashtavakra-gita",
@@ -218,104 +29,10 @@ export const ASHTAVAKRA_GITA_BOOK: Book = {
   coverImage: "/images/books/ashtavakra-gita.png",
   shelfTintColor: "rgba(24, 128, 118, 0.46)",
   accentColor: "#0F766E",
-  estimatedMinutes: 50,
+  estimatedMinutes: 53,
   modules: [
-    ashtavakraUnit1,
-
-    // =========================================================================
-    // UNIT 2: You Are Not the Body-Mind — The 5 Nectars & Instant Freedom
-    // =========================================================================
-    {
-      id: "ag-unit-2",
-      bookId: "ashtavakra-gita",
-      order: 2,
-      unitLabel: "UNIT 2",
-      title: "You Are Not the Body-Mind",
-      subtitle:
-        "Poison vs. the 5 nectars, the untouched sky, and Ashtavakra's radical no-ladder shortcut.",
-      thumbnailImage: "/images/books/ashtavakra/unit2-witness-sky.svg",
-      estimatedMinutes: 7,
-      slides: [
-        {
-          id: "ag-u2-s1",
-          slideType: "quote-commentary",
-          eyebrow: "VERSE 1.2 · EMOTIONAL DECLUTTERING",
-          headline: "Drop obsession like poison; drink the 5 nectars",
-          body: "Before revealing cosmic truth, Ashtavakra hands Janaka a practical mind-detox. Reject obsessive craving for sensory validation like poison, and cultivate five calming qualities like nectar: Forgiveness (Kshama), Straightforwardness (Arjava), Compassion (Daya), Contentment (Tosha), and Truth (Satya).",
-          deepDiveExample: {
-            label: "Swami Chinmayananda · Why Virtues Aren't Boring Rules",
-            content:
-              "Chinmayananda clarifies that Vedanta doesn't preach grim asceticism or ask you to hate good coffee, music, or love. 'Poison' refers specifically to obsessive dependency—when your peace collapses if you don't get the compliment, upgrade, or outcome. The five nectars are psychological engineering: Forgiveness drains grudge-noise; Straightforwardness ends the mental exhaustion of maintaining fake personas; Compassion dissolves tunnel vision; Contentment quiets frantic comparison; Truth aligns thoughts with reality. Only a decluttered mirror can reflect the Witness cleanly.",
-          },
-          visual: {
-            kind: "sanskrit-verse",
-            sanskritText:
-              "मुक्तिमिच्छसि चेत्तात विषयान् विषवत् त्यज । क्षमार्जवदयातोषसत्यं पीयूषवद् भज ॥",
-            transliteration:
-              "Muktim icchasi cet tāta viṣayān viṣavat tyaja / Kṣamārjava-dayā-toṣa-satyaṁ pīyūṣavad bhaja",
-          },
-          sourceFooter: "Insight from Ashtavakra Gita · Verse 1.2 (Swami Chinmayananda)",
-        },
-        {
-          id: "ag-u2-s2",
-          slideType: "visual-concept",
-          eyebrow: "VERSES 1.3–1.4 · CORE SHIFT",
-          headline: "You are the vast sky—never the storm passing through",
-          body: "Ashtavakra strips away every cramped label in two breaths: 'You are neither earth, water, fire, air, nor space. Know yourself as the Witness (Sakshi) of all these—and be happy right now!' Thunderclaps, dark clouds, and flocks of birds tear across the sky, yet the sky itself never gets soaked, bruised, or crowded.",
-          deepDiveExample: {
-            label: "Original Modern Example · The CCTV Camera",
-            content:
-              "Imagine a security camera mounted quietly above a chaotic city intersection. In a single afternoon, it films a fender-bender, a wedding parade, torrential monsoon rain, and a shouting match. When you check the camera lens at midnight, is it bent from the crash? Soaked by the rain? Furious about the traffic? Zero trace. Your witnessing Awareness works the same way: moods roar through like monsoon clouds, but the awareness watching them stays spacious, clear, and completely undamaged.",
-          },
-          visual: {
-            kind: "generated-art",
-            imageUrl: "/images/books/ashtavakra/unit2-witness-sky.svg",
-          },
-          sourceFooter: "Insight from Ashtavakra Gita · Verses 1.3–1.4 (Swami Chinmayananda)",
-        },
-        {
-          id: "ag-u2-s3",
-          slideType: "visual-concept",
-          eyebrow: "VERSE 1.11 · THE RADICAL SHOCKWAVE",
-          headline: "No 40-year ladder: bondage is purely a mistaken belief",
-          body: "Most texts say 'climb ten rungs, meditate for decades, maybe next lifetime.' Ashtavakra swings a surgical scalpel straight at the root: 'One who believes I am free is free right now; one who insists I am bound stays bound.' As a famous Sanskrit saying puts it, whatever you obsessively imagine yourself to be, you become.",
-          deepDiveExample: {
-            label: "Swami Chinmayananda's Crucial Safety Warning",
-            content:
-              "Chinmayananda adds an essential caution so nobody misuses Verse 1.11 as spiritual laziness. Ashtavakra is NOT telling an angry, greedy person to shout 'I am free!' and skip self-work—that's just an ego wearing a saffron sticker. This radical teaching works like a master surgeon's scalpel: meant for a mature, steady mind ready to drop the story of limitation immediately. You don't earn sunlight by digging for 40 years; you simply stop sitting inside the closet telling yourself it's midnight.",
-          },
-          visual: {
-            kind: "split-metaphor",
-            labels: [
-              { text: "Gradual Ladder · 'Someday I'll be free'", side: "left", color: "#B45309" },
-              { text: "Direct Vision · 'I am Witness NOW'", side: "right", color: "#0F766E" },
-            ],
-          },
-          sourceFooter: "Insight from Ashtavakra Gita · Verse 1.11 (Swami Chinmayananda)",
-        },
-        {
-          id: "ag-u2-s4",
-          slideType: "original-example",
-          eyebrow: "CHINMAYANANDA'S CLASSIC TEST",
-          headline: "The 'Sunlight in a Gutter' test",
-          body: "Your finest triumph and your most embarrassing blunder both appear inside the exact same Awareness. Like sunlight streaming equally onto a marble palace floor and a muddy alleyway, Consciousness illuminates your proudest promotion and your worst meltdown—without ever puffing up in the palace or getting soiled in the mud.",
-          deepDiveExample: {
-            label: "Original Example · Checking Your Inner Weather",
-            content:
-              "Notice how deeply the ego loves extreme identities: either 'I'm crushing it, I'm unstoppable!' or 'I'm a hopeless failure.' Both extremes steal your center because they treat the mood as your permanent identity. Next time a great win arrives, enjoy it lightly—sunlight in the palace. Next time a messy setback lands, stay steady—sunlight in the gutter. Notice the light itself didn't change brightness by a single watt.",
-          },
-          visual: {
-            kind: "animated-svg-diagram",
-            diagramVariant: "witness-vs-mind",
-            labels: [
-              { text: "Palace & Gutter Events", side: "left", color: "#D97706" },
-              { text: "Unstained Light", side: "right", color: "#0F766E" },
-            ],
-          },
-          sourceFooter: "Insight from Ashtavakra Gita · Ch. 1 Commentary (Swami Chinmayananda)",
-        },
-      ],
-    },
+    articleUnit(ag01, "/images/art/agd-01.svg"),
+    articleUnit(ag02, "/images/art/agd-02.svg"),
 
     // =========================================================================
     // UNIT 3: The Marvellous Self — Rope, Snake & Illusion of Suffering

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowDown, Check, ChevronLeft, Moon, Sun } from "lucide-react";
@@ -32,17 +32,11 @@ export function BookPathwayClient({ book }: { book: Book }) {
     });
   };
 
-  const modulesState = useMemo(
-    () => progress.bookProgress?.modules ?? {},
-    [progress.bookProgress?.modules]
-  );
-
-  // Active module is the first incomplete module, or the last one if all complete
-  const activeIndex = useMemo(() => {
-    if (!hydrated) return 0;
-    const idx = book.modules.findIndex((m) => !modulesState[m.id]?.completed);
-    return idx === -1 ? 0 : idx;
-  }, [book.modules, modulesState, hydrated]);
+  // A completed legacy deck doesn't mean the replacement article was read.
+  const records = book.modules.map((mod) => !hydrated ? undefined : mod.lessonId
+    ? progress.lessons[mod.lessonId]
+    : progress.bookProgress?.modules[mod.id]);
+  const activeIndex = records.findIndex((record) => !record?.completed);
 
   return (
     <main
@@ -109,15 +103,23 @@ export function BookPathwayClient({ book }: { book: Book }) {
       </div>
 
       {/* Vertical Unit Flow */}
-      <div className="mx-auto max-w-lg px-4 sm:px-5">
+      <div id="lessons" className="mx-auto max-w-lg scroll-mt-20 px-4 sm:px-5">
+        {book.modules.some((mod) => mod.lessonId) && (
+          <h2 className="mb-3 text-lg font-bold">Visual summaries</h2>
+        )}
         {book.modules.map((mod, idx) => {
-          const rec = hydrated ? modulesState[mod.id] : undefined;
+          const rec = records[idx];
+          const href = mod.lessonId
+            ? `/course/${book.id}/lesson/${mod.lessonId}`
+            : `/books/${book.id}/module/${mod.id}`;
           const isCompleted = Boolean(rec?.completed);
           const isActive = idx === activeIndex && !isCompleted;
           const totalDots = Math.max(mod.slides.length, 4);
           const visitedCount = isCompleted
             ? totalDots
-            : rec?.visitedSlideIndices?.length ?? 0;
+            : rec && "scrollPercent" in rec
+              ? Math.floor(rec.scrollPercent * totalDots / 100)
+              : rec?.visitedSlideIndices?.length ?? 0;
 
           return (
             <div key={mod.id} className="flex flex-col items-center">
@@ -163,7 +165,7 @@ export function BookPathwayClient({ book }: { book: Book }) {
                       />
                     </div>
                     <div className="min-w-0 flex-1 pt-0.5">
-                      <div className="flex items-center gap-2 mb-1">
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
                         <span
                           className={`font-mono text-[10px] font-bold uppercase tracking-wider ${
                             darkMode ? "text-zinc-400" : "text-slate-500"
@@ -171,12 +173,12 @@ export function BookPathwayClient({ book }: { book: Book }) {
                         >
                           {mod.unitLabel} · {mod.estimatedMinutes} min
                         </span>
-                        {mod.slides.length > 0 && (
+                        {(mod.lessonId || mod.slides.length > 0) && (
                           <span
                             className="rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-white"
                             style={{ backgroundColor: book.accentColor }}
                           >
-                            {mod.slides.length} Visual Slides
+                            {mod.lessonId ? "Article · Scroll" : `${mod.slides.length} Visual Slides`}
                           </span>
                         )}
                       </div>
@@ -213,19 +215,19 @@ export function BookPathwayClient({ book }: { book: Book }) {
 
                   {/* Full-width Vibrant Pill Start/Continue CTA */}
                   <Link
-                    href={`/books/${book.id}/module/${mod.id}`}
+                    href={href}
                     className="mt-5 flex w-full min-h-[46px] items-center justify-center rounded-full text-sm font-bold text-white shadow-md transition hover:brightness-110 active:scale-[0.98]"
                     style={{
                       background: `linear-gradient(135deg, ${book.accentColor}, ${book.accentColor}dd)`,
                     }}
                   >
-                    {visitedCount > 0 ? "Continue" : "Start"}
+                    {visitedCount > 0 || (mod.lessonId && rec) ? "Continue" : "Start"}
                   </Link>
                 </motion.div>
               ) : (
                 /* Compact Upcoming / Completed Card */
                 <Link
-                  href={`/books/${book.id}/module/${mod.id}`}
+                  href={href}
                   className={`group flex w-full items-center gap-3.5 rounded-2xl border p-3.5 shadow-sm transition hover:shadow-md ${
                     darkMode
                       ? "border-white/10 bg-[#171A20] hover:border-white/25"
@@ -264,7 +266,8 @@ export function BookPathwayClient({ book }: { book: Book }) {
                           darkMode ? "text-zinc-500" : "text-slate-400"
                         }`}
                       >
-                        {mod.slides.length > 0 ? `${mod.slides.length} slides` : "Preview"}
+                        {mod.lessonId ? `${mod.estimatedMinutes} min · Article / Scroll` :
+                          mod.slides.length > 0 ? `${mod.slides.length} slides` : "Preview"}
                       </span>
                     </div>
                     <h3 className="text-sm sm:text-base font-bold leading-snug truncate">
@@ -292,7 +295,7 @@ export function BookPathwayClient({ book }: { book: Book }) {
               )}
 
               {/* Skip Link Under Active Card */}
-              {isActive && idx < book.modules.length - 1 && (
+              {isActive && !mod.lessonId && idx < book.modules.length - 1 && (
                 <button
                   type="button"
                   onClick={() => completeBookModule(book.id, mod.id, true)}

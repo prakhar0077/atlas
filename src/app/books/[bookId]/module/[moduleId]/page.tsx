@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getAllBooks, getBookModule } from "@/lib/books";
 import { ImprintDeckClient } from "@/components/books/ImprintDeckClient";
 
@@ -35,6 +35,9 @@ export default async function BookModulePage({
   const { bookId, moduleId } = await params;
   const resolved = getBookModule(bookId, moduleId);
   if (!resolved) notFound();
+  if (resolved.mod.lessonId) {
+    redirect(`/course/${bookId}/lesson/${resolved.mod.lessonId}`);
+  }
   return (
     <ImprintDeckClient
       book={resolved.book}
