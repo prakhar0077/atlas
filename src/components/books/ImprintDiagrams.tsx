@@ -64,7 +64,7 @@ export function ImprintVisualStage({
       >
         <svg
           viewBox="0 0 360 220"
-          className="h-full w-full max-w-[380px] overflow-visible"
+          className="h-full w-full max-w-[380px] overflow-visible lg:max-w-[620px]"
           role="img"
           aria-label="Split metaphor diagram"
         >
@@ -227,7 +227,7 @@ export function ImprintVisualStage({
         >
           <svg
             viewBox="0 0 320 220"
-            className="h-full w-full max-w-[360px] overflow-visible"
+            className="h-full w-full max-w-[360px] overflow-visible lg:max-w-[620px]"
             role="img"
             aria-label="Temple walls bending and opening while space remains unchanged"
           >
@@ -424,7 +424,7 @@ export function ImprintVisualStage({
         >
           <svg
             viewBox="0 0 380 230"
-            className="h-full w-full max-w-[390px] overflow-visible"
+            className="h-full w-full max-w-[390px] overflow-visible lg:max-w-[620px]"
             role="img"
             aria-label="Rope and Snake flashlight metaphor diagram"
           >
@@ -596,7 +596,7 @@ export function ImprintVisualStage({
       >
         <svg
           viewBox="0 0 380 230"
-          className="h-full w-full max-w-[390px] overflow-visible"
+          className="h-full w-full max-w-[390px] overflow-visible lg:max-w-[620px]"
           role="img"
           aria-label="Witness vs Passing Thoughts diagram"
         >
@@ -849,7 +849,7 @@ export function ImprintVisualStage({
                 }
               : { duration: 0.3, ease: EASE_OUT }
           }
-          className="h-full max-h-[36dvh] w-auto max-w-full rounded-2xl object-contain"
+          className="h-full max-h-[36dvh] lg:max-h-[64dvh] w-auto max-w-full rounded-2xl object-contain"
           style={{
             WebkitMaskImage:
               "radial-gradient(ellipse 96% 96% at 50% 50%, black 72%, transparent 100%)",

@@ -245,6 +245,7 @@ export function ScrollDeckView({
 
   return (
     <div
+      data-chrome={darkInk ? "dark" : "light"}
       style={darkInk ? artTheme.patternDarkStyle : artTheme.patternLightStyle}
       className={`relative h-[100dvh] w-full overflow-hidden transition-colors duration-300 ${
         darkInk ? artTheme.canvasDarkClass : artTheme.canvasLightClass
@@ -295,11 +296,7 @@ export function ScrollDeckView({
             <Link
               href={`/course/${course.id}?module=${module.id}`}
               aria-label="Back to Course"
-              className={`min-h-[44px] min-w-0 inline-flex items-center gap-1.5 rounded-full px-3 text-xs font-semibold backdrop-blur-md transition ${
-                darkInk
-                  ? "bg-black/45 text-zinc-100 border border-white/15 hover:bg-black/65"
-                  : "bg-white/80 text-stone-900 border border-black/15 hover:bg-white"
-              }`}
+              className="chrome-surface min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold"
             >
               <ArrowLeft className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline truncate">Course</span>
@@ -309,23 +306,19 @@ export function ScrollDeckView({
             <div
               role="group"
               aria-label="Reading mode"
-              className={`inline-flex shrink-0 items-center rounded-full border p-0.5 backdrop-blur-md ${
-                darkInk
-                  ? "border-white/15 bg-black/50"
-                  : "border-black/15 bg-white/85"
-              }`}
+              className="chrome-surface inline-flex shrink-0 items-center rounded-full p-0.5"
             >
               <button
                 type="button"
                 onClick={onSwitchToArticle}
-                className="min-h-[36px] rounded-full px-2.5 sm:px-3 text-xs font-semibold opacity-75 hover:opacity-100 transition whitespace-nowrap"
+                className="min-h-11 min-w-11 sm:min-h-9 rounded-full px-2 sm:px-3 text-xs font-semibold opacity-75 hover:opacity-100 transition whitespace-nowrap"
               >
                 Article
               </button>
               <button
                 type="button"
                 aria-pressed="true"
-                className="min-h-[36px] rounded-full px-2.5 sm:px-3 text-xs font-bold shadow-sm transition whitespace-nowrap"
+                className="min-h-11 min-w-11 sm:min-h-9 rounded-full px-2 sm:px-3 text-xs font-bold shadow-sm transition whitespace-nowrap"
                 style={ctaColors}
               >
                 Scroll
@@ -336,11 +329,7 @@ export function ScrollDeckView({
           <div className="pointer-events-auto flex items-center gap-1.5 shrink-0">
             {/* Counter Pill */}
             <span
-              className={`rounded-full border px-2.5 py-1 font-mono text-[11px] font-bold backdrop-blur-md whitespace-nowrap ${
-                darkInk
-                  ? "border-white/15 bg-black/45 text-zinc-200"
-                  : "border-black/15 bg-white/85 text-stone-800"
-              }`}
+              className="chrome-surface rounded-full px-2 py-1 font-mono text-[11px] font-bold whitespace-nowrap"
             >
               {activeIdx + 1} / {slides.length}
             </span>
@@ -351,15 +340,7 @@ export function ScrollDeckView({
               onClick={onToggleReduceMotion}
               aria-pressed={reduceMotion}
               aria-label="Toggle reduce motion"
-              className={`hidden sm:flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition ${
-                reduceMotion
-                  ? darkInk
-                    ? "border-amber-400 bg-amber-500/20 text-amber-300"
-                    : "border-amber-700 bg-amber-500/15 text-amber-800"
-                  : darkInk
-                  ? "border-white/15 bg-black/45 text-zinc-200"
-                  : "border-black/15 bg-white/85 text-stone-800"
-              }`}
+              className="chrome-button reader-tool"
             >
               <PauseCircle className="h-4 w-4" />
             </button>
@@ -368,11 +349,7 @@ export function ScrollDeckView({
               type="button"
               onClick={onToggleDarkInk}
               aria-label="Toggle dark ink"
-              className={`hidden sm:flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition ${
-                darkInk
-                  ? "border-white/15 bg-black/45 text-amber-300"
-                  : "border-black/15 bg-white/85 text-stone-800"
-              }`}
+              className="chrome-button reader-tool"
             >
               {darkInk ? (
                 <Sun className="h-4 w-4" />
@@ -389,11 +366,7 @@ export function ScrollDeckView({
                 aria-haspopup="menu"
                 aria-expanded={mobileMenuOpen}
                 aria-label="Reader options"
-                className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition ${
-                  darkInk
-                    ? "border-white/15 bg-black/45 text-zinc-200"
-                    : "border-black/15 bg-white/85 text-stone-800"
-                }`}
+                className="chrome-button"
               >
                 <MoreHorizontal className="h-4 w-4" />
               </button>
@@ -401,11 +374,7 @@ export function ScrollDeckView({
               {mobileMenuOpen && (
                 <div
                   role="menu"
-                  className={`absolute right-0 mt-2 w-52 rounded-2xl border p-1.5 shadow-xl backdrop-blur-xl z-40 ${
-                    darkInk
-                      ? "border-white/15 bg-[#16191F]/95 text-zinc-100"
-                      : "border-black/15 bg-white/95 text-stone-900"
-                  }`}
+                  className="chrome-menu absolute right-0 mt-2 w-52 rounded-2xl p-1.5 z-40"
                 >
                   <button
                     type="button"
@@ -415,7 +384,7 @@ export function ScrollDeckView({
                       handleBookmarkClick();
                       setMobileMenuOpen(false);
                     }}
-                    className={`flex w-full min-h-[42px] items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                    className={`flex w-full min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
                       darkInk ? "hover:bg-white/10" : "hover:bg-black/5"
                     }`}
                   >
@@ -435,7 +404,7 @@ export function ScrollDeckView({
                         setMobileMenuOpen(false);
                         onOpenContents();
                       }}
-                      className={`flex w-full min-h-[42px] items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                      className={`flex w-full min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
                         darkInk ? "hover:bg-white/10" : "hover:bg-black/5"
                       }`}
                     >
@@ -449,7 +418,7 @@ export function ScrollDeckView({
                     role="menuitemcheckbox"
                     aria-checked={darkInk}
                     onClick={onToggleDarkInk}
-                    className={`flex w-full min-h-[42px] items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                    className={`flex w-full min-h-11 items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
                       darkInk ? "hover:bg-white/10" : "hover:bg-black/5"
                     }`}
                   >
@@ -466,7 +435,7 @@ export function ScrollDeckView({
                     role="menuitemcheckbox"
                     aria-checked={reduceMotion}
                     onClick={onToggleReduceMotion}
-                    className={`flex w-full min-h-[42px] items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                    className={`flex w-full min-h-11 items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
                       darkInk ? "hover:bg-white/10" : "hover:bg-black/5"
                     }`}
                   >
@@ -500,13 +469,7 @@ export function ScrollDeckView({
           transition={{ duration: 0.28 }}
           aria-label={isBookmarked ? "Remove bookmark" : "Save lesson"}
           title="Save / Bookmark"
-          className={`pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md shadow-lg transition ${
-            isBookmarked
-              ? "shadow-lg"
-              : darkInk
-              ? "border-white/15 bg-black/55 text-zinc-100 hover:bg-black/75"
-              : "border-black/15 bg-white/90 text-stone-800 hover:bg-white"
-          }`}
+          className="chrome-button pointer-events-auto disabled:opacity-30"
           style={
             isBookmarked
               ? {
@@ -526,11 +489,7 @@ export function ScrollDeckView({
             onClick={onOpenContents}
             aria-label="Open quick contents"
             title="Quick Contents"
-            className={`pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md shadow-lg transition ${
-              darkInk
-                ? "border-white/15 bg-black/55 text-zinc-100 hover:bg-black/75"
-                : "border-black/15 bg-white/90 text-stone-800 hover:bg-white"
-            }`}
+            className="chrome-button pointer-events-auto disabled:opacity-30"
           >
             <List className="h-4 w-4" />
           </button>
@@ -542,11 +501,7 @@ export function ScrollDeckView({
             disabled={activeIdx === 0}
             onClick={() => scrollToSlideIndex(activeIdx - 1)}
             aria-label="Previous slide"
-            className={`pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition disabled:opacity-30 ${
-              darkInk
-                ? "border-white/15 bg-black/55 text-zinc-200"
-                : "border-black/15 bg-white/90 text-stone-800"
-            }`}
+            className="chrome-button pointer-events-auto disabled:opacity-30"
           >
             <ChevronUp className="h-4 w-4" />
           </button>
@@ -555,11 +510,7 @@ export function ScrollDeckView({
             disabled={activeIdx >= slides.length - 1}
             onClick={() => scrollToSlideIndex(activeIdx + 1)}
             aria-label="Next slide"
-            className={`pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition disabled:opacity-30 ${
-              darkInk
-                ? "border-white/15 bg-black/55 text-zinc-200"
-                : "border-black/15 bg-white/90 text-stone-800"
-            }`}
+            className="chrome-button pointer-events-auto disabled:opacity-30"
           >
             <ChevronDown className="h-4 w-4" />
           </button>

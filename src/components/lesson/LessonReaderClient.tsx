@@ -412,6 +412,7 @@ export function LessonReaderClient({
         />
       ) : (
         <div
+          data-chrome={darkInk ? "dark" : "light"}
           style={darkInk ? artTheme.patternDarkStyle : artTheme.patternLightStyle}
           className={`min-h-dvh transition-colors duration-300 ${
             darkInk ? artTheme.canvasDarkClass : artTheme.canvasLightClass
@@ -427,31 +428,23 @@ export function LessonReaderClient({
               <Link
                 href={`/course/${course.id}?module=${module.id}`}
                 aria-label="Back to Course"
-                className={`min-h-[44px] min-w-0 shrink inline-flex items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition ${
-                  darkInk
-                    ? "bg-white/10 text-zinc-100 hover:bg-white/15"
-                    : "bg-black/[0.07] text-stone-900 hover:bg-black/[0.12]"
-                }`}
+                className="chrome-surface min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold"
               >
                 <ArrowLeft className="h-4 w-4 shrink-0" />
                 <span className="hidden sm:inline truncate">Back to Course</span>
-                <span className="sm:hidden truncate">Course</span>
+                <span className="hidden min-[380px]:inline sm:hidden truncate">Course</span>
               </Link>
 
               {/* Segmented Mode Toggle: Article | Scroll */}
               <div
                 role="group"
                 aria-label="Reading mode"
-                className={`inline-flex shrink-0 items-center rounded-full border p-0.5 ${
-                  darkInk
-                    ? "border-white/15 bg-black/40"
-                    : "border-black/15 bg-white/80"
-                }`}
+                className="chrome-surface inline-flex shrink-0 items-center rounded-full p-0.5"
               >
                 <button
                   type="button"
                   aria-pressed="true"
-                  className="min-h-[36px] rounded-full px-2.5 sm:px-3 text-xs font-bold shadow-sm transition whitespace-nowrap"
+                  className="min-h-11 min-w-11 sm:min-h-9 rounded-full px-2 sm:px-3 text-xs font-bold shadow-sm transition whitespace-nowrap"
                   style={ctaColors}
                 >
                   Article
@@ -459,7 +452,7 @@ export function LessonReaderClient({
                 <button
                   type="button"
                   onClick={() => switchMode("scroll")}
-                  className="min-h-[36px] rounded-full px-2.5 sm:px-3 text-xs font-semibold opacity-75 hover:opacity-100 transition whitespace-nowrap"
+                  className="min-h-11 min-w-11 sm:min-h-9 rounded-full px-2 sm:px-3 text-xs font-semibold opacity-75 hover:opacity-100 transition whitespace-nowrap"
                 >
                   Scroll
                 </button>
@@ -471,15 +464,8 @@ export function LessonReaderClient({
                   type="button"
                   onClick={() => toggleBookmark(lesson.id)}
                   aria-label={isBookmarked ? "Remove bookmark" : "Bookmark lesson"}
-                  className={`flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border transition ${
-                    isBookmarked
-                      ? darkInk
-                        ? "border-amber-400 bg-amber-500/20 text-amber-300"
-                        : "border-amber-700 bg-amber-500/15 text-amber-800"
-                      : darkInk
-                      ? "border-white/15 bg-white/5 text-zinc-200 hover:bg-white/10"
-                      : "border-black/15 bg-white/80 text-stone-800 hover:bg-white"
-                  }`}
+                  aria-pressed={isBookmarked}
+                  className="chrome-button reader-bookmark"
                 >
                   <Bookmark
                     className={`h-4 w-4 ${isBookmarked ? "fill-current" : ""}`}
@@ -493,11 +479,7 @@ export function LessonReaderClient({
                     aria-haspopup="menu"
                     aria-expanded={menuOpen}
                     aria-label="Reader menu"
-                    className={`flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border transition ${
-                      darkInk
-                        ? "border-white/15 bg-white/5 text-zinc-200 hover:bg-white/10"
-                        : "border-black/15 bg-white/80 text-stone-800 hover:bg-white"
-                    }`}
+                    className="chrome-button"
                   >
                     <MoreHorizontal className="h-4 w-4" />
                   </button>
@@ -510,11 +492,7 @@ export function LessonReaderClient({
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={reduceMotion ? undefined : { opacity: 0, y: -4, scale: 0.97 }}
                         transition={{ duration: 0.16, ease: EASE_OUT }}
-                        className={`absolute right-0 mt-2 w-56 rounded-2xl border p-1.5 shadow-xl backdrop-blur-xl z-40 ${
-                          darkInk
-                            ? "border-white/15 bg-[#16191F]/95 text-zinc-100"
-                            : "border-black/15 bg-white/95 text-stone-900"
-                        }`}
+                        className="chrome-menu absolute right-0 mt-2 w-56 rounded-2xl p-1.5 z-40"
                       >
                         {anchors.length > 0 && (
                           <button
@@ -524,7 +502,7 @@ export function LessonReaderClient({
                               setMenuOpen(false);
                               setContentsOpen(true);
                             }}
-                            className={`flex w-full min-h-[42px] items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                            className={`flex w-full min-h-11 items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
                               darkInk ? "hover:bg-white/10" : "hover:bg-black/5"
                             }`}
                           >
@@ -543,7 +521,7 @@ export function LessonReaderClient({
                           role="menuitemcheckbox"
                           aria-checked={darkInk}
                           onClick={() => setDarkInk((v) => !v)}
-                          className={`flex w-full min-h-[42px] items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                          className={`flex w-full min-h-11 items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
                             darkInk ? "hover:bg-white/10" : "hover:bg-black/5"
                           }`}
                         >
@@ -562,7 +540,7 @@ export function LessonReaderClient({
                           role="menuitemcheckbox"
                           aria-checked={reduceMotion}
                           onClick={() => setReduceMotion((v) => !v)}
-                          className={`flex w-full min-h-[42px] items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                          className={`flex w-full min-h-11 items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
                             darkInk ? "hover:bg-white/10" : "hover:bg-black/5"
                           }`}
                         >
@@ -620,11 +598,7 @@ export function LessonReaderClient({
               className="fixed left-1/2 top-20 z-30 -translate-x-1/2"
             >
               <div
-                className={`inline-flex items-center gap-1 rounded-full border pl-3 pr-1.5 py-1 text-[11px] font-semibold shadow-md backdrop-blur-md whitespace-nowrap ${
-                  darkInk
-                    ? "border-white/15 bg-[#16191F]/95 text-zinc-100"
-                    : "border-black/15 bg-white/95 text-stone-900"
-                }`}
+                className="chrome-menu inline-flex items-center gap-1 rounded-full pl-3 pr-1 text-xs font-semibold whitespace-nowrap"
               >
                 <button
                   type="button"
@@ -635,7 +609,7 @@ export function LessonReaderClient({
                       behavior: reduceMotion ? "auto" : "smooth",
                     });
                   }}
-                  className="inline-flex items-center gap-1.5 min-h-[28px] hover:underline"
+                  className="inline-flex items-center gap-1.5 min-h-11 hover:underline"
                 >
                   <span>Resumed where you left off</span>
                   <span style={{ color: effectiveAccent }}>· Top</span>
@@ -644,7 +618,7 @@ export function LessonReaderClient({
                   type="button"
                   onClick={() => setShowResumedPill(false)}
                   aria-label="Dismiss resumed notice"
-                  className="flex h-6 w-6 items-center justify-center rounded-full opacity-60 hover:opacity-100 transition"
+                  className="flex h-11 w-11 items-center justify-center rounded-full opacity-60 hover:opacity-100 transition"
                 >
                   <X className="h-3 w-3" />
                 </button>

@@ -20,19 +20,16 @@ export function BottomDock({
   const isUniverse = activeTab === "universe";
 
   return (
-    <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-5 pt-2">
+    <footer data-chrome={lightSurface ? "light" : "dark"}
+      className={`pointer-events-none ${isBooks ? "shrink-0 sm:fixed" : "fixed"} inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2`}>
       <div
-        className={`pointer-events-auto flex w-full max-w-md items-center gap-1.5 sm:gap-2 rounded-3xl border p-2 backdrop-blur-xl shadow-2xl ${
-          lightSurface
-            ? "border-black/10 bg-[#1B1D22]/95 text-white"
-            : "border-obsidian-border bg-obsidian-surface/95 text-white"
-        }`}
+        className="chrome-dock pointer-events-auto flex w-full max-w-md items-center gap-1.5 sm:gap-2 rounded-3xl p-2"
       >
         {isUniverse && onOpenBank ? (
           <button
             type="button"
             onClick={onOpenBank}
-            className="flex flex-col items-center justify-center gap-0.5 rounded-2xl px-2.5 sm:px-3 py-2 text-zinc-300 hover:bg-white/5 hover:text-white transition active:scale-95 shrink-0 min-h-[44px]"
+            className="flex flex-col items-center justify-center gap-0.5 rounded-2xl px-2.5 sm:px-3 py-2 chrome-secondary hover:bg-[var(--edge)] transition active:scale-95 shrink-0 min-h-[44px]"
           >
             <Library className="h-4 w-4" />
             <span className="text-[10px] font-medium whitespace-nowrap">
@@ -44,8 +41,8 @@ export function BottomDock({
             href="/"
             className={`relative flex flex-col items-center justify-center gap-0.5 rounded-2xl px-3 py-2 transition active:scale-95 shrink-0 min-h-[44px] ${
               isUniverse
-                ? "text-white bg-white/10"
-                : "text-zinc-300 hover:bg-white/5 hover:text-white"
+                ? "bg-[var(--edge)]"
+                : "chrome-secondary hover:bg-[var(--edge)]"
             }`}
           >
             <Compass className="h-4 w-4" />
@@ -62,8 +59,8 @@ export function BottomDock({
           href="/books"
           className={`relative flex flex-col items-center justify-center gap-0.5 rounded-2xl px-3 py-2 transition active:scale-95 shrink-0 min-h-[44px] ${
             isBooks
-              ? "text-white bg-white/12"
-              : "text-zinc-300 hover:bg-white/5 hover:text-white"
+              ? "bg-[var(--edge)]"
+              : "chrome-secondary hover:bg-[var(--edge)]"
           }`}
         >
           <BookOpen className="h-4 w-4" />
@@ -77,7 +74,7 @@ export function BottomDock({
 
         <Link
           href={continueHref}
-          className="flex flex-1 items-center justify-center gap-1.5 sm:gap-2 rounded-2xl bg-coral px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-coral/25 hover:bg-coral-hover transition active:scale-[0.98] min-w-0 min-h-[44px]"
+          className="flex flex-1 items-center justify-center gap-1.5 sm:gap-2 rounded-2xl bg-[#bf4028] px-2 sm:px-5 py-3.5 text-xs sm:text-sm font-semibold text-white hover:bg-[#a53420] transition active:scale-[0.98] min-w-0 min-h-[44px]"
         >
           <Zap className="h-4 w-4 fill-current shrink-0" />
           <span className="truncate">Continue Learning</span>
