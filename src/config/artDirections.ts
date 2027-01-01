@@ -53,11 +53,11 @@ export const ART_DIRECTION_THEMES: Record<
     canvasLightClass: "bg-[#FFFFFF] text-[#0F172A]",
     canvasDarkClass: "bg-[#0B1120] text-[#F1F5F9]",
     patternLightStyle: {
-      backgroundImage: "radial-gradient(#CBD5E1 1.35px, transparent 1.35px)",
+      backgroundImage: "radial-gradient(#E2E8F0 1px, transparent 1.35px)",
       backgroundSize: "22px 22px",
     },
     patternDarkStyle: {
-      backgroundImage: "radial-gradient(#1E293B 1.35px, transparent 1.35px)",
+      backgroundImage: "radial-gradient(#1E293B 1px, transparent 1.35px)",
       backgroundSize: "22px 22px",
     },
     headerLightClass: "border-slate-900/15 bg-white/92",

@@ -37,7 +37,7 @@ export function ChapterAnchorBlock({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: "some" }}
       transition={{ duration: 0.35, ease: EASE_OUT }}
-      className="mx-auto max-w-[680px] pt-10 pb-2 scroll-mt-24"
+      className="mx-auto max-w-[680px] pt-10 pb-2 scroll-mt-24 [&_h2]:text-balance [&_p]:text-pretty"
     >
       {artDirection === "dossier" ? (
         <div className="border-l-4 pl-4" style={{ borderColor: accentPrimary }}>
@@ -110,6 +110,7 @@ export function ChapterAnchorBlock({
         <div>
           <div className="flex items-center gap-3">
             <span
+              data-year={/^\d{4}$/.test(block.anchorLabel) || undefined}
               className={`${artTheme.headlineClass} text-4xl sm:text-6xl leading-none`}
               style={{ color: accentPrimary }}
             >

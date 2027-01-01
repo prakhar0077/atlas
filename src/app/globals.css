@@ -52,3 +52,24 @@ body {
   padding-top: 0.2rem;
   font-weight: 600;
 }
+
+/* Scale chapter typography only inside deck slides, retaining each theme's fonts. */
+[data-chapter-slide] [data-anchor-id] {
+  padding-block: 0;
+  overflow-wrap: anywhere;
+}
+[data-chapter-slide] h2 {
+  margin-top: 1.25rem;
+  font-size: clamp(2.25rem, 4.5vw, 4rem);
+  line-height: 1.08;
+}
+[data-chapter-slide] p {
+  margin-top: 1rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  line-height: 1.5;
+  opacity: 0.9;
+}
+[data-chapter-slide] [data-year] {
+  font-size: clamp(5rem, 24vw, 12rem);
+  letter-spacing: -0.015em;
+}

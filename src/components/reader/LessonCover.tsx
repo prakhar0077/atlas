@@ -27,13 +27,15 @@ export function LessonCover({
   const {
     darkInk,
     artDirection,
-    artTheme,
     accentPrimary,
     accentSecondary,
     textOnAccent,
   } = useReader();
 
   const isScroll = variant === "scroll";
+  const formats = lesson.formats.filter(
+    (format) => format !== "Wait But Why" && format !== "The Pudding"
+  );
   const eraLabel = lesson.era ?? mod.era;
   const durationMeta =
     isScroll && slideCount
@@ -46,10 +48,8 @@ export function LessonCover({
   );
 
   const scrollFooter = isScroll ? (
-    <div className="mt-8 pt-4 border-t border-current/20 flex items-center justify-between gap-2">
-      <span className="micro-label font-semibold opacity-65 truncate">
-        {artTheme.badgeText}
-      </span>
+    <div className="mt-6 pt-4 border-t border-current/20 flex items-center justify-end sm:justify-between gap-2">
+      <span className="hidden sm:inline text-sm font-medium">Scroll or press ↓</span>
       {onBeginScroll && (
         <button
           type="button"
@@ -57,8 +57,9 @@ export function LessonCover({
           className="min-h-[44px] shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider transition active:scale-95"
           style={ctaColors}
         >
-          <span>Swipe up to begin</span>
-          <ArrowUp className="h-3.5 w-3.5" />
+          <span className="sm:hidden">Swipe up to begin</span>
+          <span className="hidden sm:inline">Begin lesson</span>
+          <ArrowUp className="h-3.5 w-3.5 sm:rotate-180" />
         </button>
       )}
     </div>
@@ -88,7 +89,7 @@ export function LessonCover({
             isScroll ? "text-3xl sm:text-5xl" : "text-4xl sm:text-6xl"
           }`}
         >
-          {lesson.title}
+          <span className="text-balance block">{lesson.title}</span>
         </h1>
 
         <p
@@ -100,7 +101,7 @@ export function LessonCover({
         </p>
 
         <div className="mt-6 flex flex-wrap gap-2">
-          {lesson.formats.map((fmt) => (
+          {formats.map((fmt) => (
             <FormatPill key={fmt} format={fmt} tone="dark" />
           ))}
         </div>
@@ -141,7 +142,7 @@ export function LessonCover({
             isScroll ? "text-3xl sm:text-5xl" : "text-4xl sm:text-6xl"
           }`}
         >
-          {lesson.title}
+          <span className="text-balance block">{lesson.title}</span>
         </h1>
 
         <p
@@ -153,7 +154,7 @@ export function LessonCover({
         </p>
 
         <div className="mt-6 flex flex-wrap gap-1.5">
-          {lesson.formats.map((fmt) => (
+          {formats.map((fmt) => (
             <FormatPill key={fmt} format={fmt} tone="dark" />
           ))}
         </div>
@@ -194,7 +195,7 @@ export function LessonCover({
             isScroll ? "text-3xl sm:text-5xl" : "text-4xl sm:text-6xl"
           }`}
         >
-          {lesson.title}
+          <span className="text-balance block">{lesson.title}</span>
         </h1>
 
         <p
@@ -206,7 +207,7 @@ export function LessonCover({
         </p>
 
         <div className="mt-6 flex flex-wrap justify-center gap-2 border-y border-current/35 py-3">
-          {lesson.formats.map((fmt) => (
+          {formats.map((fmt) => (
             <FormatPill key={fmt} format={fmt} />
           ))}
         </div>
@@ -248,7 +249,7 @@ export function LessonCover({
             isScroll ? "text-2xl sm:text-4xl" : "text-2xl sm:text-4xl"
           }`}
         >
-          {lesson.title}
+          <span className="text-balance block">{lesson.title}</span>
         </h1>
 
         <p className="mt-3 font-serif text-base sm:text-lg leading-relaxed opacity-85">
@@ -256,7 +257,7 @@ export function LessonCover({
         </p>
 
         <div className="mt-5 flex flex-wrap gap-1.5">
-          {lesson.formats.map((fmt) => (
+          {formats.map((fmt) => (
             <FormatPill key={fmt} format={fmt} />
           ))}
         </div>
@@ -299,7 +300,7 @@ export function LessonCover({
     const inner = (
       <div
         className={
-          isScroll ? "w-full max-w-[680px] text-left" : "mx-auto max-w-[680px] mb-12 text-left"
+          isScroll ? "w-full max-w-[680px] text-left" : "mx-auto max-w-[680px] mb-1 sm:mb-4 text-left"
         }
       >
         <div className="inline-flex items-center gap-2 border-2 border-slate-900 bg-[#FEF08A] text-[#0F172A] px-3.5 py-1 font-mono text-xs font-bold mb-5 -rotate-1 shadow-[2px_2px_0px_#0F172A]">
@@ -310,25 +311,25 @@ export function LessonCover({
 
         <h1
           className={`font-grotesk font-bold tracking-tight leading-[1.08] ${
-            isScroll ? "text-3xl sm:text-5xl" : "text-4xl sm:text-5xl"
+            isScroll ? "text-[2.4rem] sm:text-6xl lg:text-[clamp(3rem,4.6vw,4.75rem)]" : "text-4xl sm:text-5xl"
           }`}
         >
-          {lesson.title}
+          <span className="text-balance block">{lesson.title}</span>
         </h1>
 
-        <p className="mt-4 font-sans text-lg sm:text-xl leading-relaxed opacity-80">
+        <p className="mt-4 font-sans text-lg sm:text-xl leading-relaxed opacity-90 text-pretty">
           {lesson.subtitle}
         </p>
 
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <span
-            className="inline-flex items-center gap-1 font-mono text-xs font-bold px-2 py-0.5 rounded border border-current/20"
+            className="inline-flex items-center gap-1 font-mono text-xs font-bold py-0.5 mr-2"
             style={{ color: accentPrimary }}
           >
             <Clock className="h-3.5 w-3.5" />
             {durationMeta}
           </span>
-          {lesson.formats.map((fmt) => (
+          {formats.map((fmt) => (
             <FormatPill key={fmt} format={fmt} />
           ))}
         </div>
@@ -366,16 +367,16 @@ export function LessonCover({
           isScroll ? "text-3xl sm:text-5xl" : "text-3xl sm:text-5xl"
         }`}
       >
-        {lesson.title}
+        <span className="text-balance block">{lesson.title}</span>
       </h1>
 
-      <p className="mt-3 font-sans text-lg leading-relaxed opacity-80">
+      <p className="mt-3 font-sans text-lg leading-relaxed opacity-90 text-pretty">
         {lesson.subtitle}
       </p>
 
       <div className="mt-5 pt-3 border-t border-current/15 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-1.5">
-          {lesson.formats.map((fmt) => (
+          {formats.map((fmt) => (
             <FormatPill key={fmt} format={fmt} />
           ))}
         </div>

@@ -83,6 +83,7 @@ export function ScrollDeckView({
     [course, module, lesson]
   );
 
+  const coverArt = lesson.blocks.find((block) => block.type === "editorialArt");
   const deckRef = useRef<HTMLDivElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const visibleHeightsRef = useRef<Map<number, number>>(new Map());
@@ -595,12 +596,29 @@ export function ScrollDeckView({
               <section
                 key={slide.id}
                 data-slide-idx={idx}
-                className={`relative min-h-[100dvh] w-full snap-start flex flex-col items-center justify-center px-5 sm:px-12 py-24 ${coverBgClass}`}
+                className={`relative min-h-[100dvh] w-full snap-start flex flex-col items-center justify-center px-5 sm:px-20 pt-24 pb-12 ${coverBgClass}`}
               >
                 <motion.div
                   {...slideMotionProps}
-                  className="relative w-full max-w-[680px]"
+                  className={coverArt
+                    ? "relative grid w-full max-w-[1160px] items-center gap-6 lg:grid-cols-2 lg:gap-14"
+                    : "relative w-full max-w-[680px]"}
                 >
+                  {coverArt && (
+                    <div className={`mx-auto w-full max-w-[580px] overflow-hidden lg:order-last ${
+                      artDirection === "sketchbook"
+                        ? "rotate-1 rounded-sm border-2 border-current shadow-[5px_5px_0_currentColor]"
+                        : "border-y border-current/30"
+                    }`}>
+                      {/* The full plate and its caption remain in the story. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={coverArt.imageUrl}
+                        alt=""
+                        className="h-[clamp(130px,23dvh,250px)] w-full object-cover lg:h-[min(58dvh,540px)]"
+                      />
+                    </div>
+                  )}
                   <LessonCover
                     variant="scroll"
                     course={course}
@@ -811,6 +829,7 @@ export function ScrollDeckView({
               <motion.div
                 {...slideMotionProps}
                 className="w-full max-w-[900px]"
+                data-chapter-slide={slide.block.type === "chapterAnchor" || undefined}
               >
                 {isNarrative ? (
                   <div className="mx-auto max-w-[600px] px-2 sm:px-4">

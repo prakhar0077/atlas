@@ -52,11 +52,11 @@ const FOCUS_SCALE = 1.88;
 // Portrait-first balanced world coordinates so all 3 active constellations frame cleanly on 390px phones
 const COURSE_ANCHORS: Record<string, { x: number; y: number }> = {
   "indian-politics": { x: -82, y: -125 },
-  "design-thinking": { x: 96, y: -18 },
+  "design-thinking": { x: 75, y: -18 },
   "forging-kurukshetra": { x: -24, y: 128 },
   psychology: { x: 112, y: -195 },
   philosophy: { x: -145, y: 38 },
-  economics: { x: -118, y: 248 },
+  economics: { x: -102, y: 218 },
   strategy: { x: 122, y: 185 },
 };
 
@@ -121,9 +121,13 @@ export function ConstellationCanvas({
   const sliderScaleRef = useRef(0.96);
 
   // Build deterministic constellation layouts & module capsule positions
+  const [mapWidth, setMapWidth] = useState(390);
   const layouts = useMemo<ConstellationLayout[]>(() => {
     return courses.map((course, cIdx) => {
-      const anchor = COURSE_ANCHORS[course.id] ?? course.islandPosition;
+      const point = COURSE_ANCHORS[course.id] ?? course.islandPosition;
+      // Spread centers without stretching module orbits or tap targets.
+      const spread = clamp((mapWidth - 390) / 410 + 1, 0.75, 4);
+      const anchor = { x: point.x * spread, y: point.y };
       const count = course.modules.length;
       const orbitBase = count <= 1 ? 0 : count <= 5 ? 64 : 78;
 
@@ -166,7 +170,7 @@ export function ConstellationCanvas({
         ambientStars,
       };
     });
-  }, [courses]);
+  }, [courses, mapWidth]);
 
   // Pre-compute deep space background stars once
   const bgStars = useMemo<StarParticle[]>(() => {
@@ -303,6 +307,7 @@ export function ConstellationCanvas({
 
     const resize = () => {
       width = container.clientWidth;
+      setMapWidth(width);
       height = container.clientHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.floor(width * dpr));
@@ -724,8 +729,8 @@ export function ConstellationCanvas({
                   <span
                     className={`mt-1 whitespace-nowrap px-2 py-0.5 text-center transition-colors ${
                       isActive
-                        ? "font-serif text-[14.5px] font-medium tracking-wide text-white/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] group-hover:text-white"
-                        : "font-sans text-[11px] font-medium tracking-wide text-zinc-400/75"
+                        ? "font-serif text-[15px] sm:text-lg font-medium tracking-wide text-white/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] group-hover:text-white"
+                        : "font-sans text-xs sm:text-sm font-medium tracking-wide text-zinc-300/90"
                     }`}
                   >
                     {layout.course.shortTitle}
@@ -845,20 +850,20 @@ export function ConstellationCanvas({
       {/* Right-Side Minimal Vertical Zoom Slider (Wish Star / Astra Style) */}
       <div
         data-ui-interactive="true"
-        className="pointer-events-auto fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2"
+        className={`pointer-events-auto fixed right-4 sm:right-5 sm:top-1/2 sm:-translate-y-1/2 z-30 flex sm:flex-col items-center gap-2 ${isZoomedIn ? "max-sm:bottom-28" : "max-sm:top-[76px]"}`}
       >
-        <div className="flex flex-col items-center gap-2 rounded-full border border-white/15 bg-[#0A0E1B]/72 px-1.5 py-2.5 backdrop-blur-xl shadow-lg">
+        <div className="flex sm:flex-col items-center sm:gap-2 rounded-full border border-white/15 bg-[#0A0E1B]/72 sm:px-1.5 sm:py-2.5 backdrop-blur-xl shadow-lg">
           <button
             type="button"
             onClick={() => handleSliderZoom(camRef.current.scale + 0.35)}
             aria-label="Zoom in"
-            className="flex h-7 w-7 items-center justify-center rounded-full text-zinc-200 hover:bg-white/10 active:scale-90 transition"
+            className="flex h-11 w-11 sm:h-7 sm:w-7 items-center justify-center rounded-full text-zinc-200 hover:bg-white/10 active:scale-90 transition"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
 
           {/* Compact vertical slider track */}
-          <div className="relative flex h-24 w-5 items-center justify-center">
+          <div className="relative hidden sm:flex h-24 w-5 items-center justify-center">
             <div className="h-20 w-[2px] rounded-full bg-white/25" />
             <div
               className="pointer-events-none absolute bottom-2 w-[2px] rounded-full bg-amber-300"
@@ -888,7 +893,7 @@ export function ConstellationCanvas({
             type="button"
             onClick={() => handleSliderZoom(camRef.current.scale - 0.35)}
             aria-label="Zoom out"
-            className="flex h-7 w-7 items-center justify-center rounded-full text-zinc-200 hover:bg-white/10 active:scale-90 transition"
+            className="flex h-11 w-11 sm:h-7 sm:w-7 items-center justify-center rounded-full text-zinc-200 hover:bg-white/10 active:scale-90 transition"
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
@@ -898,7 +903,7 @@ export function ConstellationCanvas({
           type="button"
           onClick={handleReset}
           aria-label="Recenter constellations"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#0A0E1B]/72 text-zinc-200 backdrop-blur-xl shadow-lg hover:bg-white/15 active:scale-90 transition"
+          className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-white/15 bg-[#0A0E1B]/72 text-zinc-200 backdrop-blur-xl shadow-lg hover:bg-white/15 active:scale-90 transition"
         >
           <Crosshair className="h-4 w-4" />
         </button>
